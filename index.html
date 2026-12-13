@@ -629,6 +629,29 @@
     opacity:1;filter:none;transform:translateY(-2px) scale(1.06);box-shadow:0 8px 18px rgba(42,35,25,.16);
   }
   .heat-empty{font-size:12px;color:var(--ink-soft);padding:4px 0}
+  .heat-group{grid-column:1/-1;margin:7px 0 2px;color:var(--ink-soft);font:500 12px var(--sans)}
+  .heat-group:first-child{margin-top:0}
+  #mapScope{font-size:13px;font-weight:600;color:var(--moss);margin:4px 0}
+  #mapCount{margin-left:5px;font:500 12px var(--mono);opacity:.8}
+  .map-mode{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  #mapScale{width:96px}
+  #mapScale.memory{background:linear-gradient(90deg,var(--knowledge-red),var(--gold) 50%,var(--knowledge-green))}
+  .map-mode .chip{min-height:38px;font-size:12px}
+  .heat-cell[data-retention]{position:relative}
+  .heat-cell[data-retention]::after{content:attr(data-retention);font:500 10px var(--mono)}
+  #kanaHeatmap.memory{grid-template-columns:repeat(auto-fit,minmax(49px,1fr))}
+  #kanaHeatmap.memory .heat-cell{padding:3px;grid-template-rows:1fr 14px;line-height:1.05;white-space:nowrap}
+  #pairStart{min-height:42px}
+  #pairHint,#memoryHint{font-size:12px;color:var(--ink-soft);flex:1;min-width:170px}
+  #cardWrap.listening .glyph{display:none}
+  #cardWrap.listening .speak-btn{position:static;width:auto;min-width:180px;height:60px;display:flex;align-items:center;
+    justify-content:center;padding:0 22px;gap:9px;font:600 16px var(--sans);border-radius:16px;background:var(--paper)}
+  #cardWrap.listening .speak-btn::before{content:"♪";font-size:24px;color:var(--seal)}
+  #choicesGrid.listen-grid button{font:600 27px/1.1 var(--serif);padding:12px}
+  .pair-contrast{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:15px;margin-bottom:12px}
+  .pair-contrast b{font:600 24px var(--serif)}
+  #audioNotice button{margin:6px}
+  @media(max-width:640px){.map-mode{align-items:flex-start}.map-mode .chip{padding:6px 10px}}
 
   .speak-btn{
     position:absolute;right:38px;bottom:20px;width:46px;height:46px;border-radius:50%;
@@ -868,11 +891,44 @@
   #roundResult h2:focus{outline:none}
   .romaji-input{min-width:0}
   .app-tabs{max-width:100%;flex-wrap:wrap}
-  .memory-detail{margin:18px auto 0;max-width:620px}
+  .memory-detail{margin:18px auto 0;max-width:680px}
   .memory-detail h3{margin:18px 0 6px;font:600 16px var(--serif)}
   .memory-detail p{color:var(--ink-soft);font-size:13px;line-height:1.55;margin:6px 0 10px}
-  .curve{padding:10px;border-radius:12px;background:var(--paper-soft);text-align:center;font-size:13px}
-  .curve svg{width:100%;display:block;max-width:470px;margin:6px auto 10px}
+  .memory-heading,.memory-controls,.curve-tabs,.curve-overview,.curve-key,.curve-reading{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap
+  }
+  .memory-heading,.memory-controls,.curve-overview,.curve-reading{justify-content:space-between}
+  .memory-heading h3,.memory-controls h3{margin:0}
+  .memory-heading,.memory-controls{margin:18px 0 10px}
+  .curve-tabs{gap:2px;background:var(--paper-soft);border-radius:11px;padding:3px}
+  .curve-tabs button,.errors-only{border:none;border-radius:9px;background:transparent;color:var(--ink-soft);
+    padding:8px 13px;font:500 13px var(--sans);cursor:pointer;min-height:38px}
+  .curve-tabs [aria-pressed=true],.errors-only[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+  .errors-only{border:1px solid var(--line-strong)}
+  .curve{padding:16px;border-radius:15px;background:var(--paper-soft);font-size:13px}
+  .curve-overview{align-items:baseline;color:var(--ink-soft)}
+  .curve-overview strong{font:700 22px var(--serif);color:var(--moss)}
+  .curve-overview .due,.curve .miss{color:var(--seal)}
+  .curve svg{width:100%;display:block;max-width:565px;margin:10px auto 4px;overflow:visible}
+  .curve text{fill:var(--ink-soft);font:500 11px var(--sans)}
+  .curve .threshold{fill:var(--seal)}
+  .curve .event{cursor:pointer;outline:none}
+  .event .halo{fill:none;stroke:transparent;stroke-width:1.6}
+  .event[aria-pressed=true] .halo,.event:focus-visible .halo,.event:hover .halo{stroke:var(--ink)}
+  .event[aria-pressed=true] text{fill:var(--ink);font-weight:700}
+  .curve-key{justify-content:center;gap:6px 16px;font-size:12px;color:var(--ink-soft)}
+  .curve-key i{font-style:normal;color:var(--moss);margin-right:4px}
+  .curve-reading{border-radius:10px;padding:11px 13px;background:var(--surface);margin-top:12px;line-height:1.5}
+  .curve-reading small{flex:1 0 100%;font-size:12px;color:var(--ink-soft)}
+  .curve input[type=range]{display:block;width:100%;margin:0;accent-color:var(--moss);height:34px;cursor:pointer}
+  .curve [hidden],.memory-detail [hidden]{display:none}
+  @media(max-width:480px){
+    .curve{padding:12px 9px}
+    .curve text{font-size:12px}
+    .curve-tabs{width:100%}.curve-tabs button{flex:1}
+    .curve-overview{gap:2px 6px;font-size:12px}
+    .curve-overview strong{font-size:19px}
+  }
   .attempts{display:grid;gap:6px;max-height:270px;overflow:auto}
   .attempts button{min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:10px;display:flex;
     justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-soft);padding:10px;cursor:pointer;font:400 13px var(--sans)}
@@ -1001,7 +1057,7 @@
 
   <div class="trainer-tools">
     <button id="leaveRound" hidden type="button">К обычной тренировке</button>
-    <button type="button" aria-controls="knowledgeMap" aria-expanded="false" id="mapToggle">Карта знаний</button>
+    <button type="button" aria-controls="knowledgeMap" aria-expanded="false" id="mapToggle">Карта знаний<span id="mapCount" aria-hidden="true"></span></button>
     <button type="button" aria-controls="trainingSettings" aria-expanded="false" id="settingsToggle" hidden>Настройки тренировки</button>
     <button type="button" aria-controls="progressTools" aria-expanded="false" id="progressToggle">Прогресс</button>
   </div>
@@ -1020,6 +1076,7 @@
       <div class="chip-group" id="modeChips" role="group" aria-label="Режим ответа">
         <button class="chip" data-mode="type" aria-pressed="true">Печатать ромадзи</button>
         <button class="chip" data-mode="choice" aria-pressed="false">4 варианта</button>
+        <button class="chip" data-mode="listen" aria-pressed="false">♪ На слух</button>
         <button class="chip" data-mode="mixed" aria-pressed="false">Вперемешку</button>
       </div>
     </div>
@@ -1029,6 +1086,15 @@
         <button type="button" class="switch-label" role="switch" aria-checked="false" id="swDakuten" data-key="dakuten"><span class="switch"></span>がざだば — дакутэн/хандакутэн</button>
         <button type="button" class="switch-label" role="switch" aria-checked="false" id="swYoon" data-key="yoon"><span class="switch"></span>きゃ — ёон (сочетания)</button>
       </div>
+    </div>
+    <div class="row">
+      <span class="row-label">Интервалы</span>
+      <button type="button" class="switch-label on" role="switch" aria-checked="true" id="swSpeed"><span class="switch"></span>Учитывать скорость ответа</button>
+    </div>
+    <div class="row">
+      <span class="row-label">Практика</span>
+      <button class="chip" id="pairStart" type="button" aria-describedby="pairHint">Похожие знаки →</button>
+      <span id="pairHint"></span>
     </div>
     <div class="row"><button class="chip" id="replayIntro" type="button">Первые 5 знаков</button>
       <button class="chip" id="btnMotion" type="button" aria-pressed="true">Анимации: вкл.</button>
@@ -1071,12 +1137,20 @@
     <div class="progress-head">
       <div>
         <h2 id="progressTitle">Карта знаний</h2>
+        <p id="mapScope" role="status"></p>
         <p>Нажмите на знак, чтобы увидеть чтение, кривую забывания и историю ошибок.</p>
       </div>
-      <div class="progress-legend" aria-label="Шкала прогресса: от ошибок к уверенным ответам">
-        <span>ошибки</span><span class="legend-gradient" aria-hidden="true"></span><span>уверенно</span>
+      <div class="map-mode">
+        <div class="chip-group" id="mapModes" role="group" aria-label="Окраска карты">
+          <button type="button" class="chip" data-map="accuracy" aria-pressed="true">Точность</button>
+          <button type="button" class="chip" data-map="memory" aria-pressed="false">Память сейчас</button>
+        </div>
+        <div class="progress-legend" id="mapLegend">
+          <span>ошибки</span><span class="legend-gradient" id="mapScale" aria-hidden="true"></span><span>уверенно</span>
+        </div>
       </div>
     </div>
+    <p id="memoryHint" hidden>Прогноз вспоминания: зелёные — выше 85%, жёлтые — около порога, красные — ниже. Серые — новые знаки.</p>
     <div class="kana-heatmap" id="kanaHeatmap"></div>
     <div class="knowledge-detail" id="knowledgeDetail" aria-live="polite" aria-label="Подробности выбранного знака">
       <span class="detail-placeholder">Выберите знак на карте — здесь появятся точность, ошибки и время следующего повторения.</span>
@@ -1243,6 +1317,8 @@
     <p>Кнопка с луной или солнцем переключает дневное и ночное оформление всего тренажёра. Выбранная тема сохраняется в этом браузере.</p>
     <p>Серия (печать в правом верхнем углу) — это число подряд правильных ответов. Она сбрасывается при любой ошибке, но не влияет на сохранённый прогресс по карточкам.</p>
     <p>В первом уроке посмотрите пять знаков, затем выберите чтение каждого. Образцы не считаются ответами. После проверки нажмите «Дальше». В обычной тренировке карточки меняются автоматически. Варианты можно выбирать клавишами 1–4, а ввод проверять клавишей Enter.</p>
+    <p>«На слух»: прослушайте звук и выберите знак. Нужен японский голос браузера. «Похожие знаки» — короткий раунд с двумя чтениями на выбор. В нём приоритет у пар, которые вы путали в последних ответах.</p>
+    <p>На верных ответах скорость меняет расчётный интервал не более чем на 15%. Для ввода даётся больше времени. После паузы, подсказки или повторного прослушивания скорость не учитывается. Отключить это можно в настройках. Ошибка возвращает знак в очередь независимо от скорости.</p>
     <p>Карта знаний начинается серой. Ошибки уводят знак к красному, а верные ответы — к зелёному. Нажмите на любой знак карты или на кнопку ♪ в карточке, чтобы услышать японское произношение. Наведение на блоки статистики временно подсвечивает соответствующие знаки.</p>
     <p>При наведении на знак карта показывает точность, ошибки и расписание повторения. Нажатие закрепляет подробности. Во вкладке «Статистика» круговые диаграммы сравнивают точность хираганы и катаканы, а под ними показаны трудные знаки.</p>
     <p>«Сохранить прогресс» скачивает резервную копию в формате JSON. «Загрузить прогресс» восстанавливает её в другом браузере вместе с расписанием, историей и настройками. Перед загрузкой можно сохранить текущие данные. Кнопка «Анимации» отключает декоративное движение и переходы.</p>
@@ -1502,7 +1578,9 @@ const state = {
   screen: "welcome",
   round: null,                // временное ограничение очереди, не отдельное расписание
   deckFilter: "hiragana",     // hiragana | katakana | both
-  answerMode: "type",         // type | choice | mixed
+  answerMode: "type",         // type | choice | mixed | listen
+  useSpeed: true,
+  mapMode: "accuracy",
   includeDakuten: false,
   includeYoon: false,
   soundEnabled: true,
@@ -1552,6 +1630,62 @@ function buildPool(){
     return true;
   });
   state.pool = cards;
+  updatePairHint();
+}
+
+// Карта и счётчики следуют за текущим заданием, не изменяя сохранённый набор.
+function trainingCards(){
+  if(state.screen === "sample") return firstFive;
+  return state.round?.cards ?? state.pool;
+}
+
+// Подбираем пары только в пределах одной азбуки. Если чтение неоднозначно
+// (например, ji у じ и ぢ), не приписываем ошибку конкретному знаку.
+const shapePairs = ["ぬめ","ねれ","わね","るろ","さき","はほ","あお","いり","ちさ","たな","つう",
+  "シツ","ソン","クケ","ヌス","マム","ウワ","チテ","コユ","ルレ","ナメ","フラ","エユ"];
+function distinctSounds(a,b){
+  return a.deck === b.deck && !a.romaji.some(r=>b.romaji.includes(r));
+}
+function confusedPairs(pool){
+  const readings = new Map(), pairs = new Map();
+  for(const card of pool){
+    for(const reading of card.romaji){
+      const key = card.deck+":"+reading;
+      readings.set(key,readings.has(key) ? null : card);
+    }
+  }
+  for(const a of pool){
+    const trace = progress[a.id]?.attempts || [];
+    trace.forEach((attempt,i)=>{
+      if(attempt.correct || !attempt.answer) return;
+      const b = readings.get(a.deck+":"+attempt.answer);
+      if(!b || !distinctSounds(a,b)) return;
+      const key = [a.id,b.id].sort().join("|");
+      const pair = pairs.get(key) || {a,b,score:0,at:0};
+      pair.score += .9 ** (trace.length-1-i);
+      pair.at = Math.max(pair.at,attempt.at);
+      pairs.set(key,pair);
+    });
+  }
+  return [...pairs.values()].sort((a,b)=>b.score-a.score || b.at-a.at);
+}
+function choosePairs(){
+  const used = new Set(), pairs = [];
+  function add(a,b,personal){
+    if(!a || !b || used.has(a.id) || used.has(b.id) || pairs.length>=3 || !distinctSounds(a,b)) return;
+    pairs.push({a,b,personal});
+    used.add(a.id);used.add(b.id);
+  }
+  for(const {a,b} of confusedPairs(state.pool)) add(a,b,true);
+  const byKana = new Map(state.pool.map(c=>[c.kana,c]));
+  for(const [a,b] of shuffle(shapePairs.slice())) add(byKana.get(a),byKana.get(b),false);
+  return pairs;
+}
+function updatePairHint(){
+  const personal = confusedPairs(state.pool).length>0;
+  document.getElementById("pairHint").textContent = personal
+    ? "До 3 пар · сначала ваши ошибки, затем похожие по начертанию знаки."
+    : "3 пары · начнём с похожих по начертанию знаков. После ошибок подбор станет персональным.";
 }
 
 /* ======================================================================
@@ -1620,7 +1754,7 @@ function weightedPick(cards, excludeId){
 
 function pickNextCard(){
   tickPendingReturns();
-  const pool = state.round ? state.round.cards : state.pool;
+  const pool = trainingCards();
   const prevId = state.current ? state.current.id : null;
   const now = Date.now();
 
@@ -1733,7 +1867,36 @@ function recordStudyActivity(isCorrect, isNewCard){
 ====================================================================== */
 
 const TRACE_LIMIT = 30;
+let recallStart = null;
+function beginRecall(){
+  recallStart = !document.hidden && activeView === "trainer" && !state.awaitingNext &&
+    state.useSpeed && el.helpModal.style.display !== "flex" ? performance.now() : null;
+}
+function ignoreSpeed(){recallStart = null}
+function measureRecall(){
+  if(recallStart === null || !state.useSpeed || document.hidden) return null;
+  const ms = Math.round(performance.now()-recallStart);
+  ignoreSpeed();
+  // Отбрасываем случайный двойной клик и длительное бездействие.
+  return ms >= 250 && ms <= 20000 ? ms : null;
+}
+function speedFactor(ms,mode){
+  if(ms === null) return 1;
+  const baseline = mode === "type" ? 5000 : 3000;
+  const recent = Object.values(progress).flatMap(p=>p.attempts || [])
+    .filter(a=>a.correct && a.mode===mode && a.ms>0)
+    .sort((a,b)=>b.at-a.at).slice(0,30).map(a=>a.ms).sort((a,b)=>a-b);
+  const median = recent.length>=6 ? recent[Math.floor(recent.length/2)] : baseline;
+  const normal = Math.max(baseline*.6,Math.min(baseline*1.6,median));
+  // Зона обычного темпа не изменяет стандартный интервал.
+  const ratio = ms/normal;
+  return ratio<.75 ? 1+Math.min(.15,(.75-ratio)*.3)
+    : ratio>1.25 ? 1-Math.min(.15,(ratio-1.25)*.15) : 1;
+}
 function applyAnswer(card, isCorrect, response){
+  const ms = measureRecall();
+  const mode = state.round?.pairs ? "pair" : state.currentMode;
+  let speedChange = 0;
   const p = getCardProgress(card.id);
   const now = Date.now();
   const previousSeen = p.seenTotal;
@@ -1765,6 +1928,11 @@ function applyAnswer(card, isCorrect, response){
       );
     }
 
+    if(ms !== null && previousResult !== "wrong"){
+      const adjusted = Math.min(MAX_INTERVAL_MS,Math.max(previousInterval,nextInterval*speedFactor(ms,mode)));
+      speedChange = Math.round(100*(adjusted/nextInterval-1));
+      nextInterval = adjusted;
+    }
     p.stabilityMs = intervalToStability(nextInterval);
     p.lastReviewedAt = now;
     p.nextReviewAt = now + nextInterval;
@@ -1790,9 +1958,12 @@ function applyAnswer(card, isCorrect, response){
   if(state.sessionMistakes[card.id]) state.sessionMistakes[card.id].attempts++;
 
   // Не сохраняем произвольный текст из поля ввода. Храним только короткое чтение.
-  const attempt = {at:now, correct:isCorrect, interval:Math.round(p.nextReviewAt-now)};
+  const attempt = {at:now, correct:isCorrect, interval:Math.round(p.nextReviewAt-now),mode};
+  if(ms !== null) attempt.ms = ms;
+  if(speedChange) attempt.speed = speedChange;
   if(!isCorrect && /^[a-z]{1,6}$/.test(response)) attempt.answer = response;
   p.attempts = [...(p.attempts || []),attempt].slice(-TRACE_LIMIT);
+  updatePairHint();
   recordStudyActivity(isCorrect, previousSeen === 0);
   saveProgress(progress);
   tickPendingReturns();
@@ -1808,6 +1979,9 @@ const el = {
   reviewDue: document.getElementById("reviewDue"),
   leaveRound: document.getElementById("leaveRound"),
   settingsToggle: document.getElementById("settingsToggle"),
+  mapToggle: document.getElementById("mapToggle"),
+  mapCount: document.getElementById("mapCount"),
+  mapScope: document.getElementById("mapScope"),
   audioNotice: document.getElementById("audioNotice"),
   deckChips: document.getElementById("deckChips"),
   modeChips: document.getElementById("modeChips"),
@@ -1893,7 +2067,8 @@ function updateStreakBadge(){
 
 function updateStatsPanel(){
   let due = 0, learning = 0, mastered = 0;
-  state.pool.forEach(c => {
+  const cards = trainingCards();
+  cards.forEach(c => {
     const p = getCardProgress(c.id);
     const category = getProgressCategory(p);
     if(category === "mastered") mastered++;
@@ -1903,6 +2078,15 @@ function updateStatsPanel(){
   el.statDue.textContent = due;
   el.statLearning.textContent = learning;
   el.statMastered.textContent = mastered;
+  const total = cards.length;
+  const unseen = total - due - learning - mastered;
+  const decks = [...new Set(cards.map(c=>c.deck))];
+  const deckName = decks.length > 1 ? "Обе азбуки" : decks[0] === "katakana" ? "Катакана" : "Хирагана";
+  const modeName = {type:"Ввод ромадзи",choice:"4 варианта",mixed:"Вперемешку",listen:"На слух"};
+  const mode = state.screen === "sample" ? "Знакомство" : state.round?.pairs ? "Похожие знаки" :
+    state.round?.starter ? "4 варианта" : modeName[state.answerMode];
+  el.mapCount.textContent = state.screen === "welcome" ? "" : total;
+  el.mapScope.textContent = `${deckName} · ${mode} · ${total} ${pluralRu(total,"знак","знака","знаков")} · Новых: ${unseen}`;
   const count = dueCards().length;
   el.reviewDue.hidden = !count || !!state.round || state.screen !== "question";
   el.reviewDue.textContent = `Повторить ${count} ${pluralRu(count,"знак","знака","знаков")}`;
@@ -1929,6 +2113,18 @@ function getProgressColor(p){
     label:"ещё не изучался"
   };
   const wrong = Math.max(0, p.seenTotal - p.correctTotal);
+  if(state.mapMode === "memory"){
+    const r = getRetrievability(p);
+    const low = isDark ? [171,69,60] : [192,78,62];
+    const middle = isDark ? [138,103,41] : [241,208,139];
+    const high = isDark ? [46,116,82] : [53,137,93];
+    const background = r < TARGET_RETENTION
+      ? mixColor(low,middle,Math.max(0,1-(TARGET_RETENTION-r)/.30))
+      : mixColor(middle,high,(r-TARGET_RETENTION)/(1-TARGET_RETENTION));
+    const value = Math.round(r*100)+"%";
+    return {background,foreground:isDark || r<.6 || r>.96 ? "#fff" : "#302d29",
+      label:"прогноз вспоминания "+value,value};
+  }
   const balance = (p.correctTotal - wrong) / p.seenTotal;
   const strength = Math.abs(balance) < .01
     ? 0
@@ -2056,76 +2252,218 @@ function cardDetailMarkup(card){
   return `<span class="detail-glyph">${escapeHtml(card.kana)}</span><div class="detail-copy"><strong>${escapeHtml(card.romaji.join(" / "))}</strong><span class="detail-chip">${card.deck === "hiragana" ? "Хирагана" : "Катакана"} · ${status}</span><p>Точность: ${accuracy} · Ответов: ${p.seenTotal} · Ошибок: ${p.seenTotal - p.correctTotal}<br>${escapeHtml(getMemoryScheduleLabel(p))}</p></div>`;
 }
 
-// Для каждой попытки показываем её прогноз до следующего ответа или сегодняшнего дня.
+// Время внутри каждого отрезка пропорционально фактическому промежутку между ответами.
+// По горизонтали — номера попыток: короткие возвраты видны даже рядом с паузой в неделю.
+const memoryDate = new Intl.DateTimeFormat("ru-RU",{
+  day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"
+});
+function memoryPlot(floor){
+  const y = r => 18 + 112*(1-r)/(1-floor);
+  const x = fraction => 40 + 302*fraction;
+  const lines = [1,TARGET_RETENTION,floor].map(level => {
+    const threshold = level === TARGET_RETENTION;
+    return `<text class="${threshold ? "threshold" : ""}" x="32" y="${y(level)+4}" text-anchor="end">${Math.round(level*100)}%</text>
+      <path d="M40 ${y(level)}H342" stroke="${threshold ? "var(--seal)" : "var(--line-strong)"}" stroke-dasharray="${threshold ? "4 4" : "none"}"/>`;
+  }).join("");
+  return {x,y,lines};
+}
+function memorySegment(left,right,y,stability,duration){
+  const path = [`M${left} ${y(1)}`];
+  // При очень долгой паузе не растягиваем спад на всю ширину отрезка.
+  const span = Math.min(duration,10*stability);
+  for(let i=1;i<=40 && duration>0;i++){
+    const t = span*i/40;
+    path.push(`L${(left+(right-left)*t/duration).toFixed(2)} ${y(Math.exp(-t/stability)).toFixed(2)}`);
+  }
+  path.push(`L${right} ${y(Math.exp(-duration/stability))}`);
+  const d = path.join(" ");
+  return `<path d="${d} V130 H${left}Z" fill="var(--moss)" opacity=".10"/>
+    <path d="${d}" stroke="var(--moss)" stroke-width="2.3" fill="none"/>`;
+}
+
 function showMemoryDetail(card, box = document.getElementById("memoryDetail")){
   box.hidden = !card;
   box.replaceChildren();
   if(!card) return;
   const p = getCardProgress(card.id);
   const history = p.attempts || [];
-  const date = time => new Date(time).toLocaleString("ru-RU",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  box.innerHTML = `<h3>Кривая забывания · <span lang="ja">${card.kana}</span></h3>`;
+  const title = `Кривая забывания · <span lang="ja">${card.kana}</span>`;
   if(!p.seenTotal){
-    box.insertAdjacentHTML("beforeend","<p>Пока нет ответов. После первой попытки здесь появятся прогноз и история.</p>");
+    box.innerHTML = `<h3>${title}</h3><p>Пока нет ответов. После первой попытки здесь появятся прогноз и история.</p>`;
     return;
   }
-  box.insertAdjacentHTML("beforeend",`
-    <div class="curve" aria-live="polite"></div>
-    <p>Линия — расчётная вероятность вспомнить знак, а не процент верных ответов. Пунктир — порог повтора (85%).</p>
-    <h3>История ответов</h3>
-    <p>${history.length ? "Выберите ответ, чтобы увидеть прогноз после него." : "Подробная история начнётся со следующего ответа."}
-    ${history.length && history.length < p.seenTotal ? "Показаны последние попытки: "+history.length+" из "+p.seenTotal+"." : ""}</p>
-    <div class="attempts"></div>`);
+  let index = history.length-1;
+  let dynamics = history.length >= 2;
+  const mistakes = history.filter(a=>!a.correct).length;
+  const numberOf = i => p.seenTotal - history.length + i + 1;
+  const result = item => item.correct ? "Верно" : "Ошибка";
+  const correction = item => item.answer ? `${escapeHtml(item.answer)} → ${card.romaji[0]}` : card.romaji[0];
+  const pct = value => Math.round(value*100)+"%";
+  const elapsedLabel = ms => ms < MINUTE_MS ? "меньше минуты" : formatMemoryDuration(ms);
+  box.innerHTML = `
+    <div class="memory-heading"><h3>${title}</h3>
+      <div class="curve-tabs" role="group" aria-label="Вид графика" ${dynamics ? "" : "hidden"}>
+        <button type="button" data-chart="history">Динамика</button>
+        <button type="button" data-chart="forecast">Прогноз</button>
+      </div>
+    </div>
+    <div class="curve">
+      <div class="curve-overview"></div>
+      <div class="curve-plot"></div>
+      <div class="curve-reading" role="status"></div>
+    </div>
+    <p class="curve-info"></p>
+    <div class="memory-controls">
+      <h3>История ответов</h3>
+      <button class="errors-only" type="button" aria-pressed="false" ${mistakes ? "" : "hidden"}>Только ошибки · ${mistakes}</button>
+    </div>
+    <p>${history.length ? "Выберите ответ, чтобы разобрать его на графике." : "Подробная история начнётся со следующего ответа."}
+      ${history.length && history.length < p.seenTotal ? "Сохранено попыток: "+history.length+" из "+p.seenTotal+"." : ""}</p>
+    <div class="attempts"></div>`;
   const list = box.querySelector(".attempts");
-  function draw(index){
-    const item = history[index];
-    const next = history[index+1];
-    const interval = item?.interval || getScheduledIntervalMs(p);
-    const at = item?.at ?? p.lastReviewedAt;
-    const elapsed = Math.max(0,(next?.at ?? Date.now()) - at);
-    const end = Math.max(2*interval, Math.min(6*interval,elapsed*1.1));
-    const x = t => 40 + 284*t/end;
-    const stability = intervalToStability(interval);
-    const retention = t => Math.exp(-t/stability);
-    const floor = Math.floor(retention(end)*10)/10;
-    const y = t => 16 + (1-retention(t))*118/(1-floor);
-    const points = Array.from({length:81},(_,i) => {
-      const t = end*i/80;
-      return x(t).toFixed(2)+","+y(t).toFixed(2);
-    }).join(" ");
-    const label = next ? (next.correct ? "Следующий ответ: верно" : "Следующий ответ: ошибка") : "Сейчас";
-    const pct = Math.round(retention(elapsed)*100);
-    const color = next && !next.correct ? "var(--seal)" : "var(--moss)";
-    const marker = elapsed <= end ? `<circle cx="${x(elapsed)}" cy="${y(elapsed)}" r="5" fill="${color}" stroke="var(--paper)" stroke-width="1.5"/>` : "";
-    box.querySelector(".curve").innerHTML = `
-      <p>${date(at)} · ${item ? (item.correct ? "Верно" : "Ошибка") : "Последний ответ"} · интервал ${formatMemoryDuration(interval)}</p>
-      <svg viewBox="0 0 340 164" role="img" aria-label="Прогноз после ответа: от 100% до 85% за ${formatMemoryDuration(interval)}">
-        <g fill="currentColor" font-size="12">
-          <text x="0" y="20">100%</text><text x="5" y="${y(interval)+4}">85%</text>
-          <text x="5" y="138">${Math.round(floor*100)}%</text>
-          <text x="40" y="155">0</text><text x="${x(interval)}" y="155" text-anchor="middle">${formatMemoryDuration(interval)}</text>
-          <text x="324" y="155" text-anchor="end">${formatMemoryDuration(end)}</text>
+  const overview = box.querySelector(".curve-overview");
+  const plot = box.querySelector(".curve-plot");
+  const reading = box.querySelector(".curve-reading");
+  const info = box.querySelector(".curve-info");
+  const tabs = box.querySelectorAll("[data-chart]");
+  const errors = box.querySelector(".errors-only");
+  function drawDynamics(now){
+    const start = Math.min(Math.max(0,index-2), Math.max(0,history.length-6));
+    const end = Math.min(history.length,start+6);
+    const count = end-start;
+    const points = history.slice(start,end).map((a,j)=>{
+      const i = start+j, previous = history[i-1];
+      const duration = Math.max(0,(history[i+1]?.at ?? now)-a.at);
+      const stability = intervalToStability(a.interval);
+      const before = previous ? Math.exp(-Math.max(0,a.at-previous.at)/intervalToStability(previous.interval)) : null;
+      return {a,i,before,duration,stability,after:Math.exp(-duration/stability)};
+    });
+    const floor = Math.min(.7, ...points.map(v=>Math.floor(10*Math.min(v.before ?? 1,v.after))/10));
+    const {x,y,lines} = memoryPlot(floor);
+    let curves="", markers="";
+    for(const [j,{a,i,before,duration,stability}] of points.entries()){
+      const left = x(j/count), right = x((j+1)/count);
+      const level = y(before ?? 1);
+      curves += memorySegment(left,right,y,stability,duration);
+      if(before !== null) curves += `<path d="M${left} ${level}V18" stroke="var(--moss)" stroke-width="1.5" opacity=".65"/>`;
+      const label = `Ответ ${numberOf(i)}: ${result(a)}, интервал ${formatMemoryDuration(a.interval)}`;
+      markers += `<g class="event" tabindex="0" role="button" data-index="${i}" aria-pressed="${index===i}" aria-label="${label}">
+        <title>${label}</title>
+        <rect x="${left-20}" width="40" height="160" fill="transparent"/>
+        <circle class="halo" cx="${left}" cy="${level}" r="9"/>
+        <g transform="translate(${left} ${level})" stroke="var(--paper)" stroke-width="1.5">
+          ${a.correct ? '<circle r="5.5" fill="var(--moss)"/>' : '<path d="M0 -7L7 0 0 7 -7 0Z" fill="var(--seal)"/>'}
         </g>
-        <path d="M40 16V134H324" fill="none" stroke="var(--line-strong)"/>
-        <path d="M40 ${y(interval)}H324 M${x(interval)} ${y(interval)}V134" stroke="var(--seal)" stroke-dasharray="4 4"/>
-        <polyline fill="none" stroke="var(--moss)" stroke-width="3" points="${points}"/>${marker}
+        <text x="${left}" y="150" text-anchor="middle">${numberOf(i)}</text>
+      </g>`;
+    }
+    const last = points[count-1], current = end === history.length;
+    const endLabel = current ? "Сейчас" : "№"+numberOf(end);
+    plot.innerHTML = `<svg viewBox="0 0 374 160" role="group" aria-label="Прогноз по номерам попыток">
+        ${lines}${curves}${markers}
+        <circle cx="342" cy="${y(last.after)}" r="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="342" y="150" text-anchor="middle">${endLabel}</text>
       </svg>
-      <strong style="color:${color}">${label} · прогноз ${pct}%${elapsed > end ? " (за пределами графика)" : ""}</strong>`;
+      <div class="curve-key"><span><i>●</i>Верно</span><span><i class="miss">◆</i>Ошибка</span><span><i class="miss">╌</i>Порог повтора</span></div>`;
+    info.textContent = "Цифры — номера попыток. Между ними показан прогноз, а не точность. Нажмите на отметку, чтобы узнать длину паузы и разобрать ответ.";
+    function select(i){
+      index = i;
+      const {a,before} = points[i-start];
+      const previous = history[i-1];
+      const change = previous ? formatMemoryDuration(previous.interval)+" → " : "";
+      reading.innerHTML = `<b class="${a.correct ? "" : "miss"}">№${numberOf(i)} · ${result(a)} · ${correction(a)}</b>
+        <span>Интервал: ${change}${formatMemoryDuration(a.interval)}</span>
+        <small>${memoryDate.format(a.at)}${previous ? " · Пауза: "+elapsedLabel(a.at-previous.at)+" · Прогноз до ответа: "+pct(before) : ""}</small>`;
+      for(const node of plot.querySelectorAll(".event")) node.setAttribute("aria-pressed",String(Number(node.dataset.index)===i));
+      markAttempt();
+    }
+    for(const node of plot.querySelectorAll(".event")){
+      node.onclick = ()=>select(Number(node.dataset.index));
+      node.onkeydown = e=>{
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); node.onclick(); }
+      };
+    }
+    select(index);
+  }
+  function drawForecast(now){
+    const item = history[index];
+    const at = item?.at ?? p.lastReviewedAt;
+    const stability = item ? intervalToStability(item.interval) : p.stabilityMs;
+    const interval = stability * DECAY_TO_TARGET;
+    const elapsed = Math.max(0,(history[index+1]?.at ?? now)-at);
+    const end = Math.max(2*interval,Math.min(4*interval,elapsed*1.1));
+    const {x,y,lines} = memoryPlot(Math.floor(Math.exp(-end/stability)*10)/10);
+    const due = x(interval/end);
+    const point = Math.min(end,elapsed);
+    const caption = item ? `№${numberOf(index)} · ${result(item)} · ${correction(item)}` : "Последний ответ";
+    plot.innerHTML = `
+      <svg viewBox="0 0 374 160" role="img" aria-label="Прогноз до порога ${pct(TARGET_RETENTION)} за ${formatMemoryDuration(interval)}">
+        ${lines}${memorySegment(x(0),x(1),y,stability,end)}
+        <path d="M${due} ${y(TARGET_RETENTION)}V130" stroke="var(--seal)" stroke-dasharray="4 4"/>
+        <circle cx="${due}" cy="${y(TARGET_RETENTION)}" r="4" fill="var(--seal)"/>
+        <text x="40" y="150">0</text>
+        <text x="${due}" y="150" text-anchor="middle">${formatMemoryDuration(interval)}</text>
+        <text x="342" y="150" text-anchor="end">${formatMemoryDuration(end)}</text>
+        <g class="cursor"><circle r="5" stroke="var(--ink)" stroke-width="2" fill="var(--paper)"/></g>
+      </svg>
+      <input type="range" min="0" max="200" value="${Math.round(200*point/end)}" aria-label="Время после ответа">
+      <div class="curve-key"><span>Порог повтора: ${pct(TARGET_RETENTION)}</span></div>`;
+    const slider = plot.querySelector("input");
+    const cursor = plot.querySelector(".cursor");
+    function inspect(t){
+      const value = Math.exp(-t/stability);
+      const time = t === 0 ? "Сразу после ответа" : "Прошло: "+elapsedLabel(t);
+      const label = `${time} · прогноз ${pct(value)}`;
+      slider.setAttribute("aria-valuetext",label);
+      cursor.setAttribute("transform",`translate(${x(t/end)} ${y(value)})`);
+      reading.innerHTML = `<b class="${item?.correct===false ? "miss" : ""}">${caption}</b>
+        <span>Интервал: ${formatMemoryDuration(interval)}</span>
+        <small>${memoryDate.format(at)} · ${label}</small>`;
+    }
+    slider.oninput = () => inspect(end*Number(slider.value)/200);
+    inspect(point);
+    info.textContent = "Двигайте ползунок, чтобы увидеть прогноз после выбранного ответа, если больше не повторять знак.";
+  }
+  function markAttempt(){
     for(const button of list.children) button.setAttribute("aria-pressed",String(Number(button.value) === index));
   }
-  history.forEach((item,index) => {
+  function draw(){
+    const now = Date.now();
+    const until = p.nextReviewAt-now;
+    const schedule = until > 0 ? "Повтор через "+formatMemoryDuration(until) : "Пора повторить";
+    overview.innerHTML = `<span>Прогноз сейчас ≈ <strong class="${until<=0 ? "due" : ""}">${pct(getRetrievability(p,now))}</strong></span>
+      <span>${schedule}</span>`;
+    for(const button of tabs) button.setAttribute("aria-pressed",String((button.dataset.chart==="history") === dynamics));
+    if(dynamics) drawDynamics(now);
+    else drawForecast(now);
+    markAttempt();
+  }
+  for(const button of tabs) button.onclick = () => {
+    dynamics = button.dataset.chart === "history";
+    draw();
+  };
+  errors.onclick = () => {
+    const only = errors.getAttribute("aria-pressed") !== "true";
+    errors.setAttribute("aria-pressed",String(only));
+    for(const button of list.children) button.hidden = only && history[button.value].correct;
+    list.scrollTop = 0;
+  };
+  history.forEach((item,i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.value = index;
-    const correction = item.answer ? item.answer+" → " : "";
-    button.innerHTML = `<span>${date(item.at)}</span><b class="${item.correct ? "" : "miss"}">${item.correct ? "Верно" : "Ошибка"} · ${escapeHtml(correction + card.romaji[0])}</b>`;
+    button.value = i;
+    const mode = {type:"Ввод",choice:"Выбор",pair:"Похожие",listen:"На слух"}[item.mode];
+    const timing = item.ms ? " · "+(item.ms/1000).toFixed(1).replace(".",",")+" с" : "";
+    const speed = item.speed ? " · интервал "+(item.speed>0 ? "+" : "")+item.speed+"% за темп" : "";
+    button.innerHTML = `<span>№${numberOf(i)} · ${memoryDate.format(item.at)}${mode ? "<br>"+mode+timing+speed : ""}</span><b class="${item.correct ? "" : "miss"}">${result(item)} · ${correction(item)}</b>`;
     button.onclick = () => {
-      draw(index);
+      index = i;
+      draw();
       box.querySelector(".curve").scrollIntoView({block:"nearest"});
     };
     list.prepend(button);
   });
-  draw(history.length-1);
+  draw();
 }
 
 function showKnowledgeDetail(card, pin = false){
@@ -2141,46 +2479,88 @@ function showKnowledgeDetail(card, pin = false){
 }
 
 function restoreKnowledgeDetail(){
-  const card = state.pool.find(item => item.id === inspectedCardId);
+  const card = trainingCards().find(item => item.id === inspectedCardId);
   if(card) showKnowledgeDetail(card);
   else el.knowledgeDetail.innerHTML = '<span class="detail-placeholder">Выберите знак на карте — здесь появятся точность, ошибки и время следующего повторения.</span>';
 }
 
-function renderHeatmap(){
+function setCellColor(cell,p){
+  const tone = getProgressColor(p);
+  cell.style.background = tone.background;
+  cell.style.color = tone.foreground;
+  if(state.mapMode === "memory") cell.dataset.retention = tone.value || "—";
+  else delete cell.dataset.retention;
+  cell.dataset.progressCategory = getProgressCategory(p);
+  cell.setAttribute("aria-label", `${cell.textContent}, ${cell.dataset.reading}, ${tone.label}, ${getMemoryScheduleLabel(p)}. Произнести.`);
+}
+function refreshMemoryMap(){
+  if(activeView!=="trainer" || document.hidden || el.mapToggle.getAttribute("aria-expanded")!=="true") return;
+  updateStatsPanel();
+  for(const cell of el.kanaHeatmap.querySelectorAll(".heat-cell")) setCellColor(cell,getCardProgress(cell.dataset.cardId));
+  if(activeStatFilter) setHeatmapFilter(activeStatFilter);
+  if(inspectedCardId) restoreKnowledgeDetail();
+}
+window.setInterval(refreshMemoryMap,30000);
+function renderHeatmap({keepGraph=false} = {}){
   if(!el.kanaHeatmap) return;
+  const memory = state.mapMode === "memory";
+  setActiveChip(document.getElementById("mapModes"),"map",state.mapMode);
+  el.kanaHeatmap.classList.toggle("memory",memory);
+  const legend = document.getElementById("mapLegend");
+  legend.firstElementChild.textContent = memory ? "≤ 55%" : "ошибки";
+  legend.lastElementChild.textContent = memory ? "100%" : "уверенно";
+  document.getElementById("mapScale").classList.toggle("memory",memory);
+  document.getElementById("memoryHint").hidden = !memory;
+  const cards = trainingCards();
+  const pinned = cards.find(c => c.id === inspectedCardId);
+  if(!pinned) inspectedCardId = null;
   el.kanaHeatmap.innerHTML = "";
-  if(!state.pool.length){
+  if(!cards.length){
     el.kanaHeatmap.innerHTML = '<div class="heat-empty">В выбранном наборе пока нет знаков.</div>';
-    return;
   }
-  state.pool.forEach(card => {
+  const groups = new Map();
+  for(const card of cards){
+    const key = card.deck + ":" + card.group;
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(card);
+  }
+  const labels = {base:"Основные",dakuten:"Дакутэн и хандакутэн",yoon:"Ёон"};
+  for(const group of groups.values()){
+    if(groups.size > 1){
+      const {deck,group:kind} = group[0];
+      const heading = document.createElement("h3");
+      heading.className = "heat-group";
+      heading.textContent = `${deck === "hiragana" ? "Хирагана" : "Катакана"} · ${labels[kind]} · ${group.length}`;
+      el.kanaHeatmap.appendChild(heading);
+    }
+    group.forEach(appendCell);
+  }
+  function appendCell(card){
     const p = getCardProgress(card.id);
-    const tone = getProgressColor(p);
     const cell = document.createElement("button");
     cell.type = "button";
-    cell.className = "heat-cell" + (state.current && state.current.id === card.id ? " is-current" : "");
+    const secret = state.currentMode==="listen" && !state.awaitingNext;
+    cell.className = "heat-cell" + (!secret && state.current?.id === card.id ? " is-current" : "") + (pinned === card ? " is-inspected" : "");
     cell.textContent = card.kana;
-    cell.style.background = tone.background;
-    cell.style.color = tone.foreground;
+    cell.dataset.reading = card.romaji[0];
+    setCellColor(cell,p);
     cell.dataset.cardId = card.id;
     cell.setAttribute("aria-pressed",card.id === inspectedCardId ? "true" : "false");
-    cell.dataset.progressCategory = getProgressCategory(p);
-    const memoryLabel = getMemoryScheduleLabel(p);
-    cell.setAttribute("aria-label", `${card.kana}, ${card.romaji[0]}, ${tone.label}, ${memoryLabel}. Произнести.`);
     cell.addEventListener("pointerenter", e => { if(e.pointerType === "mouse" && !inspectedCardId) showKnowledgeDetail(card); });
     cell.addEventListener("pointerleave", restoreKnowledgeDetail);
     cell.addEventListener("focus", () => {if(!inspectedCardId) showKnowledgeDetail(card)});
     cell.addEventListener("blur", restoreKnowledgeDetail);
     cell.addEventListener("click", () => {
+      ignoreSpeed();
       showKnowledgeDetail(card,true);
       el.knowledgeDetail.scrollIntoView({block:"start"});
       if(!state.awaitingNext) playTrainerVoice(card, true, el.knowledgeDetail);
     });
     el.kanaHeatmap.appendChild(cell);
-  });
+  }
   if(activeStatFilter) setHeatmapFilter(activeStatFilter);
   restoreKnowledgeDetail();
-  showMemoryDetail(state.pool.find(c => c.id === inspectedCardId));
+  if(!keepGraph || !pinned) showMemoryDetail(pinned);
 }
 
 function setHeatmapFilter(category){
@@ -2646,6 +3026,7 @@ function switchAppView(viewName){
   if(viewSwitching) return;
   const views = {trainer:el.trainerView,grammar:el.grammarView,course:el.courseView,vocabulary:el.vocabularyView,statistics:el.statisticsView,exploration:el.explorationView};
   if(!views[viewName] || activeView === viewName) return;
+  ignoreSpeed();
   const currentView = views[activeView],nextView = views[viewName];
   const keepTabFocus = document.activeElement?.getAttribute("role") === "tab";
   clearTimeout(reviewWakeTimer);cancelActiveFeedback();
@@ -2683,7 +3064,10 @@ function switchAppView(viewName){
     if(viewName === "exploration") window.KanaExploration?.onViewChange(true);
     if(viewName === "trainer"){
       if(state.screen === "question" && !state.round) startQuestion();
-      else updateStatsPanel();
+      else {
+        updateStatsPanel();
+        if(isListeningQuestion()) prepareListening();
+      }
     }
     if(keepTabFocus) document.querySelector(`[role="tab"][data-view="${viewName}"]`).focus({preventScroll:true});
     setTimeout(() => {
@@ -2898,7 +3282,7 @@ function applyTheme(theme, animate = false){
   const actionLabel = isDark ? "Включить дневной режим" : "Включить ночной режим";
   el.themeToggle.title = actionLabel;
   el.themeToggle.setAttribute("aria-label", actionLabel);
-  if(state.pool.length) renderHeatmap();
+  if(hasChanged && state.pool.length) renderHeatmap({keepGraph:true});
 }
 
 function deckLabel(deck){
@@ -2925,18 +3309,24 @@ function renderStageTrack(stage){
 
 const firstFive = ALL_CARDS_SOURCE.slice(0,5);
 const panels = Array.from(document.querySelectorAll(".trainer-tools [aria-controls]"));
+function setPanelOpen(button,open){
+  button.setAttribute("aria-expanded",String(open));
+  document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
+}
 function openPanel(selected){
+  if(selected) ignoreSpeed();
   for(const button of panels){
-    const open = button === selected;
-    button.setAttribute("aria-expanded",String(open));
-    document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
+    // У карты и настроек независимые переключатели. «Прогресс» открывается отдельно.
+    if(selected && selected.id !== "progressToggle" && button !== selected && button.id !== "progressToggle") continue;
+    setPanelOpen(button,button === selected);
   }
-  if(selected?.id === "mapToggle"){ updateStatsPanel(); renderHeatmap(); }
+  if(selected === el.mapToggle){ updateStatsPanel(); renderHeatmap(); }
 }
 panels.forEach(button => button.addEventListener("click", () => {
   const open = button.getAttribute("aria-expanded") !== "true";
-  openPanel(open ? button : null);
-  if(open) button.parentElement.scrollIntoView({block:"start"});
+  if(!open) return setPanelOpen(button,false);
+  openPanel(button);
+  button.parentElement.scrollIntoView({block:"start"});
 }));
 
 function dueCards(){
@@ -2945,6 +3335,8 @@ function dueCards(){
 }
 
 function showScreen(screen){
+  ignoreSpeed();
+  el.cardWrap.classList.remove("listening");
   state.screen = screen;
   el.cardWrap.dataset.screen = screen;
   el.welcome.hidden = screen !== "welcome";
@@ -2955,16 +3347,19 @@ function showScreen(screen){
   el.cardWrap.classList.remove("is-resting");
   el.speakBtn.disabled = false;
   el.speakBtn.textContent = screen === "sample" ? "♪ Прослушать" : "♪";
+  el.speakBtn.title = "Произнести знак";
   el.speakBtn.setAttribute("aria-label",screen === "sample" ? "Прослушать" : "Произнести текущий знак");
 }
 
 async function playTrainerVoice(card, force, target = el.audioNotice){
-  const result = await speakKana(card.kana,force,{requireJapaneseVoice:true});
-  if(!["no-voice","unsupported","error","timeout"].includes(result.status)) return;
+  const sound = {は:"ハ",へ:"ヘ",を:"オ",ヲ:"オ",ぢ:"ジ",ヂ:"ジ",づ:"ズ",ヅ:"ズ"}[card.kana] || card.kana;
+  const result = await speakKana(sound,force,{requireJapaneseVoice:true});
+  if(!["no-voice","unsupported","error","timeout"].includes(result.status)) return result;
   const message = "Японский голос недоступен. Можно продолжать без звука.";
   if(target === el.knowledgeDetail){
     if(inspectedCardId === card.id) target.querySelector(".detail-copy")?.insertAdjacentHTML("beforeend",`<p>${message}</p>`);
   } else if(state.current === card) target.textContent = message;
+  return result;
 }
 
 function focusCard(){
@@ -2999,6 +3394,7 @@ function showSample(index){
   el.glyph.textContent = card.kana;
   el.feedbackStrip.innerHTML = `<span><span class="visually-hidden">${card.kana} </span>Читается <b>${card.romaji[0]}</b> (примерно «${"аиуэо"[index]}»)</span>`;
   el.answerZone.innerHTML = '<button class="btn" type="button" id="sampleNext">Дальше</button>';
+  updateStatsPanel();
   renderHeatmap();
   document.getElementById("sampleNext").onclick = () => {
     if(index+1 < firstFive.length) showSample(index+1);
@@ -3014,17 +3410,17 @@ function startIntro(){
   showSample(0);
 }
 
-function startRound(cards, starter){
+function startRound(cards, starter, pairs=null){
   openPanel(null);
   resetSessionState();
-  state.round = {cards,starter};
+  state.round = {cards,starter,pairs};
   updateStreakBadge();
   startQuestion();
   focusCard();
 }
 
 function finishRound(){
-  const {cards,starter} = state.round;
+  const {cards,starter,pairs} = state.round;
   const difficult = cards.filter(c => state.sessionMistakes[c.id]);
   const easy = cards.filter(c => !state.sessionMistakes[c.id]);
   const readings = list => list.map(c => `<span><b lang="ja">${c.kana}</b> ${c.romaji[0]}</span>`).join(" ");
@@ -3032,6 +3428,8 @@ function finishRound(){
   state.awaitingNext = false;
   el.answerZone.replaceChildren();
   showScreen("result");
+  updateStatsPanel();
+  renderHeatmap();
   el.roundResult.innerHTML = `
     <h2 tabindex="-1">Практика завершена</h2>
     <p>${difficult.length ? "Все ошибки исправлены. Трудные знаки можно повторить ещё раз." : "Все знаки получились с первого раза!"}</p>
@@ -3041,7 +3439,7 @@ function finishRound(){
       <button class="btn secondary" id="retryHard" type="button" ${difficult.length ? "" : "disabled"}>Повторить трудные</button>
       <button class="btn" type="button" id="continueTrainer">Продолжить</button>
     </div>`;
-  document.getElementById("retryHard").onclick = () => startRound(difficult,starter);
+  document.getElementById("retryHard").onclick = () => startRound(difficult,starter,pairs);
   document.getElementById("continueTrainer").onclick = startRegular;
   el.roundResult.querySelector("h2").focus({preventScroll:true});
   el.cardWrap.scrollIntoView({block:"nearest"});
@@ -3049,16 +3447,30 @@ function finishRound(){
 
 document.getElementById("startIntro").onclick = startIntro;
 document.getElementById("replayIntro").onclick = startIntro;
+document.getElementById("pairStart").onclick = () => {
+  const pairs = choosePairs();
+  if(pairs.length) startRound(pairs.flatMap(({a,b})=>[a,b]),false,pairs);
+};
 document.getElementById("skipIntro").onclick = startRegular;
 el.leaveRound.onclick = startRegular;
 el.reviewDue.onclick = () => {
   const due = dueCards();
   if(due.length) startRound(due,false);
 };
-document.getElementById("closeSettings").onclick = () => {openPanel(null);focusCard()};
+document.getElementById("closeSettings").onclick = () => {
+  setPanelOpen(el.settingsToggle,false);
+  if(el.mapToggle.getAttribute("aria-expanded") === "true"){
+    el.mapToggle.focus({preventScroll:true});
+    el.mapToggle.parentElement.scrollIntoView({block:"start"});
+  } else {
+    focusCard();
+    if(isListeningQuestion()) prepareListening();
+    else if(state.current && !state.awaitingNext) beginRecall();
+  }
+};
 
 function resolveCurrentMode(){
-  if(state.round?.starter) return "choice";
+  if(state.round?.starter || state.round?.pairs) return "choice";
   if(state.answerMode === "mixed"){
     return Math.random() < 0.5 ? "type" : "choice";
   }
@@ -3100,7 +3512,7 @@ function startQuestion(){
 
   const p = getCardProgress(card.id);
 
-  el.cardDeckTag.textContent = deckLabel(card.deck);
+  el.cardDeckTag.textContent = state.round?.pairs ? "Похожие знаки" : deckLabel(card.deck);
   el.cardQueueInfo.textContent = state.round
     ? `Верно: ${state.sessionCorrect} из ${state.round.cards.length}`
     : "Показ #" + (state.sessionSeen + 1);
@@ -3109,7 +3521,7 @@ function startQuestion(){
   // анимация смены символа
   el.glyph.classList.remove("flash-correct","flash-wrong");
   el.glyph.classList.add("entering");
-  el.glyph.textContent = card.kana;
+  el.glyph.textContent = state.currentMode === "listen" ? "" : card.kana;
   requestAnimationFrame(() => {
     el.glyph.classList.remove("entering");
   });
@@ -3119,7 +3531,10 @@ function startQuestion(){
     : "Введите чтение. Ромадзи — запись латиницей.";
   el.inkFill.style.width = Math.min(100, (state.sessionSeen % 20) * 5) + "%";
 
-  if(state.currentMode === "choice"){
+  if(state.currentMode === "listen"){
+    renderChoiceInput(card);
+    prepareListening();
+  } else if(state.currentMode === "choice"){
     renderChoiceInput(card);
   } else {
     renderTypeInput(card);
@@ -3127,6 +3542,7 @@ function startQuestion(){
 
   updateStatsPanel();
   renderHeatmap();
+  if(state.currentMode !== "listen" && !panels.some(b=>b.getAttribute("aria-expanded")==="true")) beginRecall();
 }
 
 // В мобильном Safari клавиатура уменьшает визуальную область, но не всегда высоту страницы.
@@ -3207,18 +3623,83 @@ function handleTypeResult(card, ok, inputEl){
   beginFeedbackSequence(card, ok);
 }
 
+function isListeningQuestion(){
+  return activeView==="trainer" && state.screen==="question" && state.current &&
+    state.currentMode==="listen" && !state.awaitingNext && !state.resting;
+}
+
+function prepareListening(){
+  el.cardWrap.classList.add("listening");
+  el.glyph.textContent = "";
+  el.speakBtn.textContent = "Прослушать";
+  el.speakBtn.title = "Прослушать звук";
+  el.speakBtn.setAttribute("aria-label","Прослушать звук");
+  el.feedbackStrip.textContent = "Прослушайте звук и выберите знак";
+  const grid = document.getElementById("choicesGrid");
+  if(!grid) return;
+  for(const btn of grid.children) btn.disabled = true;
+  if(state.soundEnabled && el.settingsToggle.getAttribute("aria-expanded")!=="true" && !document.hidden) playListening();
+}
+
+async function playListening(){
+  if(!isListeningQuestion()) return;
+  const grid = document.getElementById("choicesGrid");
+  const replay = grid.dataset.heard === "true";
+  const request = ++feedbackSequenceId;
+  ignoreSpeed();
+  el.audioNotice.replaceChildren();
+  el.speakBtn.textContent = "Слушаем…";
+  for(const btn of grid.children) btn.disabled = true;
+  const result = await playTrainerVoice(state.current,true);
+  if(request!==feedbackSequenceId || !grid.isConnected || !isListeningQuestion()) return;
+  el.speakBtn.textContent = replay ? "Ещё раз" : "Прослушать";
+  if(result.status !== "completed"){
+    if(result.status !== "cancelled"){
+      el.audioNotice.innerHTML = 'Не удалось воспроизвести звук. Проверьте японский голос в браузере. <button class="chip" type="button">Перейти к чтению</button>';
+      el.audioNotice.querySelector("button").onclick = () => {
+        state.answerMode = "choice";
+        setActiveChip(el.modeChips,"mode","choice");
+        persistSettings();
+        state.currentMode = "choice";
+        showScreen("question");
+        el.glyph.textContent = state.current.kana;
+        el.feedbackStrip.textContent = "Выберите чтение знака";
+        renderChoiceInput(state.current);
+        updateStatsPanel();
+        renderHeatmap();
+        beginRecall();
+        focusCard();
+      };
+    }
+    if(!replay) return;
+  }
+  grid.dataset.heard = "true";
+  el.speakBtn.textContent = "Ещё раз";
+  el.feedbackStrip.textContent = "Какой знак прозвучал?";
+  for(const btn of grid.children) btn.disabled = false;
+  if(!replay && !panels.some(b=>b.getAttribute("aria-expanded")==="true")) beginRecall();
+}
+
+function pairedWith(card){
+  const pair = state.round?.pairs?.find(({a,b})=>a===card || b===card);
+  return pair && (pair.a===card ? pair.b : pair.a);
+}
 function renderChoiceInput(card){
-  const distractors = pickDistractors(card, 3);
+  const partner = pairedWith(card);
+  const listening = state.currentMode==="listen";
+  const distractors = partner ? [partner] : pickDistractors(card, 3);
   const options = shuffle([card, ...distractors]);
 
   el.answerZone.innerHTML = `<div class="choices-grid" id="choicesGrid" role="group" aria-label="Варианты ответа"></div>`;
   const grid = document.getElementById("choicesGrid");
+  if(listening) grid.classList.add("listen-grid");
 
   options.forEach(opt => {
     const btn = document.createElement("button");
     btn.className = "choice-btn";
     btn.type = "button";
-    btn.textContent = opt.romaji[0];
+    btn.textContent = listening ? opt.kana : opt.romaji[0];
+    if(listening) btn.lang = "ja";
     btn.addEventListener("click", () => handleChoiceResult(card, opt, btn, grid));
     grid.appendChild(btn);
   });
@@ -3229,29 +3710,38 @@ function pickDistractors(card, count){
   const pool = state.round?.starter ? firstFive : state.round ? ALL_CARDS_SOURCE : state.pool;
   const sameDeckOthers = pool.filter(c => c.id !== card.id && c.deck === card.deck);
   const source = sameDeckOthers.length >= count ? sameDeckOthers : pool.filter(c => c.id !== card.id);
+  const pair = confusedPairs(pool).find(({a,b})=>a===card || b===card);
   const shuffled = shuffle(source.slice());
+  if(pair) shuffled.unshift(pair.a===card ? pair.b : pair.a);
   const result = [];
   const usedRomaji = new Set(card.romaji.map(r => r.toLowerCase()));
   for(const c of shuffled){
     if(result.length >= count) break;
-    if(usedRomaji.has(c.romaji[0].toLowerCase())) continue;
+    if(c.romaji.some(r=>usedRomaji.has(r))) continue;
     if(result.find(r => r.romaji[0] === c.romaji[0])) continue;
     result.push(c);
-    usedRomaji.add(c.romaji[0].toLowerCase());
+    c.romaji.forEach(r=>usedRomaji.add(r));
   }
   return result;
 }
 
 function handleChoiceResult(card, chosen, btnEl, grid){
-  if(state.awaitingNext) return;
+  if(state.awaitingNext || btnEl.disabled || !grid.isConnected || activeView!=="trainer") return;
   state.awaitingNext = true;
+  const listening = state.currentMode==="listen";
+  if(listening){
+    el.cardWrap.classList.remove("listening");
+    el.glyph.textContent = card.kana;
+    el.speakBtn.textContent = "♪";
+    el.audioNotice.replaceChildren();
+  }
 
   const ok = chosen.id === card.id;
   const allBtns = Array.from(grid.children);
   allBtns.forEach(b => { b.disabled = true; });
 
   allBtns.forEach(b => {
-    if(b.textContent === card.romaji[0]) b.classList.add("correct");
+    if(b.textContent === (listening ? card.kana : card.romaji[0])) b.classList.add("correct");
   });
   if(!ok) btnEl.classList.add("incorrect");
   allBtns.forEach(b => {
@@ -3285,6 +3775,8 @@ function showRoundFeedback(card,ok){
   el.feedbackStrip.innerHTML = `<span class="${ok ? "ok" : "bad"}">${ok ? "Верно!" : "Ошибка."} ${card.kana} — ${card.romaji.join(" / ")}${ok ? "" : ". Попробуем ещё раз."}</span>`;
   el.cardQueueInfo.textContent = `Верно: ${state.sessionCorrect} из ${state.round.cards.length}`;
   el.answerZone.innerHTML = '<button class="btn" type="button" id="roundNext">Дальше</button>';
+  const partner = pairedWith(card);
+  if(partner) el.answerZone.insertAdjacentHTML("afterbegin",`<div class="pair-contrast"><span><b lang="ja">${card.kana}</b> · ${card.romaji[0]}</span><span><b lang="ja">${partner.kana}</b> · ${partner.romaji[0]}</span></div>`);
   document.getElementById("roundNext").onclick = () => {
     startQuestion();
     if(state.screen === "question") focusCard();
@@ -3358,11 +3850,31 @@ function toggleSwitch(switchEl, key){
 }
 toggleSwitch(el.swDakuten, "dakuten");
 toggleSwitch(el.swYoon, "yoon");
+function updateSpeedControl(){
+  const button = document.getElementById("swSpeed");
+  button.classList.toggle("on",state.useSpeed);
+  button.setAttribute("aria-checked",String(state.useSpeed));
+}
+document.getElementById("swSpeed").onclick = () => {
+  state.useSpeed = !state.useSpeed;
+  ignoreSpeed();
+  updateSpeedControl();
+  persistSettings();
+};
+document.getElementById("mapModes").onclick = e => {
+  const button = e.target.closest("[data-map]");
+  if(!button) return;
+  state.mapMode = button.dataset.map;
+  renderHeatmap({keepGraph:true});
+  persistSettings();
+};
 
 function persistSettings(){
   saveSettings({
     deckFilter: state.deckFilter,
     answerMode: state.answerMode,
+    ...(state.mapMode==="memory" ? {mapMode:"memory"} : {}),
+    ...(!state.useSpeed ? {useSpeed:false} : {}),
     includeDakuten: state.includeDakuten,
     includeYoon: state.includeYoon,
     soundEnabled: state.soundEnabled,
@@ -3375,7 +3887,10 @@ function applySavedSettings(){
   const saved = loadSettings();
   if(!saved) return;
   state.deckFilter = saved.deckFilter || state.deckFilter;
-  state.answerMode = saved.answerMode || state.answerMode;
+  state.answerMode = ["type","choice","mixed","listen"].includes(saved.answerMode) ? saved.answerMode : state.answerMode;
+  state.mapMode = saved.mapMode==="memory" ? "memory" : "accuracy";
+  state.useSpeed = saved.useSpeed !== false;
+  updateSpeedControl();
   state.includeDakuten = !!saved.includeDakuten;
   state.includeYoon = !!saved.includeYoon;
   state.soundEnabled = saved.soundEnabled !== false;
@@ -3398,14 +3913,20 @@ el.themeToggle.addEventListener("click", () => {
 });
 
 el.soundToggle.addEventListener("click", () => {
+  ignoreSpeed();
   state.soundEnabled = !state.soundEnabled;
   updateSoundControl();
   persistSettings();
   if(!state.soundEnabled) cancelSpeech();
-  if(state.soundEnabled && activeView === "trainer" && state.current && !state.awaitingNext) playTrainerVoice(state.current,true);
+  if(state.soundEnabled && activeView === "trainer" && state.current && !state.awaitingNext){
+    if(isListeningQuestion()) playListening();
+    else playTrainerVoice(state.current,true);
+  }
 });
 
 el.speakBtn.addEventListener("click", () => {
+  ignoreSpeed();
+  if(isListeningQuestion()) return playListening();
   if(state.current) playTrainerVoice(state.current,true);
 });
 
@@ -3513,6 +4034,9 @@ function validateProgressBackup(data){
         const attempt = {at:number(item.at,"дата ответа",Date.UTC(2200,0,1)),correct:item.correct,
           interval:number(item.interval,"интервал ответа",MAX_INTERVAL_MS)};
         if(typeof item.answer === "string" && /^[a-z]{1,6}$/.test(item.answer)) attempt.answer = item.answer;
+        if(["type","choice","pair","listen"].includes(item.mode)) attempt.mode = item.mode;
+        if(Number.isInteger(item.ms) && item.ms>=250 && item.ms<=20000) attempt.ms = item.ms;
+        if(Number.isInteger(item.speed) && Math.abs(item.speed)<=15) attempt.speed = item.speed;
         return attempt;
       });
     }
@@ -3547,7 +4071,9 @@ function validateProgressBackup(data){
   if(wrapped && isRecord(data.settings)){
     cleanSettings = {
       deckFilter:["hiragana","katakana","both"].includes(data.settings.deckFilter) ? data.settings.deckFilter : state.deckFilter,
-      answerMode:["type","choice","mixed"].includes(data.settings.answerMode) ? data.settings.answerMode : state.answerMode,
+      answerMode:["type","choice","mixed","listen"].includes(data.settings.answerMode) ? data.settings.answerMode : state.answerMode,
+      ...(data.settings.mapMode==="memory" ? {mapMode:"memory"} : {}),
+      ...(data.settings.useSpeed===false ? {useSpeed:false} : {}),
       includeDakuten:data.settings.includeDakuten === true,
       includeYoon:data.settings.includeYoon === true,
       soundEnabled:data.settings.soundEnabled !== false,
@@ -3673,16 +4199,20 @@ el.btnReset.addEventListener("click", () => {
   setTransferStatus("Прогресс и история занятий сброшены.");
 });
 
-el.btnHelp.addEventListener("click", () => { el.helpModal.style.display = "flex"; });
+el.btnHelp.addEventListener("click", () => { ignoreSpeed();el.helpModal.style.display = "flex"; });
 el.closeHelp.addEventListener("click", () => { el.helpModal.style.display = "none"; });
 el.helpModal.addEventListener("click", (e) => { if(e.target === el.helpModal) el.helpModal.style.display = "none"; });
 document.addEventListener("keydown", (e) => {
   if(e.key === "Escape" && el.helpModal.style.display === "flex") el.helpModal.style.display = "none";
 });
 document.addEventListener("visibilitychange", () => {
+  ignoreSpeed();
+  if(document.hidden && isListeningQuestion()) cancelSpeech();
   if(!document.hidden && state.resting) updateRestCountdown();
   if(!document.hidden && activeView === "trainer") updateStatsPanel();
+  if(!document.hidden) refreshMemoryMap();
 });
+window.addEventListener("blur",ignoreSpeed);
 window.addEventListener("focus", () => {
   if(state.resting) updateRestCountdown();
   if(activeView === "trainer") updateStatsPanel();
@@ -3695,7 +4225,7 @@ window.addEventListener("focus", () => {
 document.addEventListener("keydown", (e) => {
   if(el.deckStatsDialog.open || el.helpModal.style.display === "flex" || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
   if(activeView !== "trainer" || e.target.matches("input,textarea,select,[contenteditable]")) return;
-  if(state.currentMode !== "choice") return;
+  if(state.currentMode !== "choice" && state.currentMode !== "listen") return;
   if(state.awaitingNext) return;
   const idx = parseInt(e.key, 10);
   if(idx >= 1 && idx <= 4){
