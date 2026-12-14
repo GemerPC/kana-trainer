@@ -17,10 +17,8 @@
   })();
 </script>
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="grammar.css?v=20261011-3">
-<link rel="stylesheet" href="video-course.css?v=20261011-2">
-<link rel="stylesheet" href="vocabulary.css?v=20261026-1">
-<link rel="stylesheet" href="exploration.css?v=20261030-1">
+<link rel="stylesheet" href="grammar.css?v=20261214-1">
+<link rel="stylesheet" href="vocabulary.css?v=20261214-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -939,7 +937,7 @@
     header.top{align-items:center;margin-bottom:10px;gap:6px}
     .brand{gap:5px}.brand .sub{display:none}.brand h1{font-size:16px}
     .top-actions{gap:4px}.hanko,.theme-toggle,.sound-toggle{width:42px;height:42px;min-height:42px}
-    .app-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px;gap:2px}
+    .app-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px;gap:2px}
     .app-tab{padding:9px 1px;font-size:clamp(10px,2.95vw,13px)}
     .card-wrap{min-height:310px;border-radius:18px}
     .summary{padding:24px 12px}.summary h2{font-size:20px}
@@ -1013,10 +1011,8 @@
   <nav class="app-tabs" role="tablist" aria-label="Разделы приложения">
     <button class="app-tab" id="trainerTab" type="button" role="tab" aria-selected="true" aria-controls="trainerView" data-view="trainer">Тренировка</button>
     <button class="app-tab" id="grammarTab" type="button" role="tab" aria-selected="false" aria-controls="grammarView" data-view="grammar" tabindex="-1">Грамматика</button>
-    <button class="app-tab" id="courseTab" type="button" role="tab" aria-selected="false" aria-controls="courseView" data-view="course" tabindex="-1">Видеокурс N5</button>
     <button class="app-tab" id="vocabularyTab" type="button" role="tab" aria-selected="false" aria-controls="vocabularyView" data-view="vocabulary" tabindex="-1">Слова · 800</button>
     <button class="app-tab" id="statisticsTab" type="button" role="tab" aria-selected="false" aria-controls="statisticsView" data-view="statistics" tabindex="-1">Статистика</button>
-    <button class="app-tab" id="explorationTab" type="button" role="tab" aria-selected="false" aria-controls="explorationView" data-view="exploration" tabindex="-1">Исследование</button>
   </nav>
 
   <section class="app-view" id="trainerView" role="tabpanel" aria-labelledby="trainerTab">
@@ -1165,36 +1161,45 @@
   </section>
 
   <section class="app-view grammar-view" id="grammarView" role="tabpanel" aria-labelledby="grammarTab" hidden>
-    <header class="grammar-hero">
-      <div><p class="grammar-eyebrow">Грамматика · первые шаги · N5</p><h2>От знаков — к предложениям</h2><p>Изучайте правило, собирайте предложение по памяти и закрепляйте его с интервальными повторениями. Темы сверены с <a class="grammar-source" href="https://bunpro.jp/grammar_points" target="_blank" rel="noopener noreferrer">библиотекой Bunpro ↗</a>; объяснения и задания здесь — самостоятельные.</p></div>
+    <header class="grammar-hero" id="grammarHero">
+      <div>
+        <p class="grammar-eyebrow">Грамматика · N5 · 16 уроков</p>
+        <h2>От знаков к предложениям</h2>
+        <p id="grammarRouteHint">Начните с простого утверждения и шаг за шагом собирайте собственные фразы.</p>
+        <div class="grammar-entry">
+          <button type="button" class="btn" id="grammarContinue">Начать с урока 1</button>
+          <button type="button" class="grammar-secondary" id="grammarFind">Найти правило</button>
+        </div>
+      </div>
       <span class="grammar-hero-mark" aria-hidden="true">文</span>
     </header>
-    <nav class="grammar-subtabs" aria-label="Разделы грамматики"><button id="grammarMapTab" class="grammar-secondary" type="button" aria-pressed="true">Карта грамматики</button><button id="grammarLessonsTab" class="grammar-secondary" type="button" aria-pressed="false">Уроки и примеры</button><a class="grammar-source" href="#grammar-map" target="_blank" rel="noopener noreferrer">Открыть карту отдельно ↗</a></nav>
-    <div class="grammar-metrics" id="grammarMetrics"></div>
-    <div class="grammar-toolbar"><p class="grammar-note">Стартовая подборка N5, а не полный курс. Аккаунт Bunpro для занятий здесь не нужен.</p><button class="btn" id="grammarReview" type="button">Повторить · 0</button></div>
-    <section class="grammar-map" id="grammarMap" aria-labelledby="grammarMapTitle"><div class="grammar-map-heading"><div><h3 id="grammarMapTitle">Ваш маршрут по грамматике</h3><p class="grammar-note">Начните с урока 1 и двигайтесь по номерам: новое правило + закрепление предыдущих. Цвет — интервальные повторения, полоска — задания.</p></div><span class="grammar-level">N5 · 16 тем</span></div><div class="grammar-map-filters" id="grammarMapFilters" aria-label="Фильтр карты"></div><div class="grammar-map-lanes" id="grammarMapLanes"></div><p class="grammar-note">В каждом следующем уроке соединяем правила в предложениях и вспоминаем ранее изученное. Любую тему можно открыть отдельно.</p></section>
+    <nav class="grammar-subtabs" aria-label="Разделы грамматики">
+      <button id="grammarMapTab" class="grammar-secondary" type="button" hidden>← Маршрут</button>
+      <button id="grammarLessonsTab" class="grammar-secondary" type="button" hidden>Найти правило</button>
+      <button class="btn" id="grammarReview" type="button" hidden>Повторить</button>
+      <a class="grammar-source" href="#grammar-map" target="_blank" rel="noopener noreferrer">Открыть маршрут отдельно ↗</a>
+    </nav>
+    <div class="grammar-metrics" id="grammarMetrics" hidden></div>
+    <section class="grammar-map" id="grammarMap" aria-labelledby="grammarMapTitle">
+      <div class="grammar-map-heading"><h3 id="grammarMapTitle">Маршрут по грамматике</h3></div>
+      <div class="grammar-map-filters" id="grammarMapFilters" aria-label="Фильтр маршрута" hidden></div>
+      <div class="grammar-map-lanes" id="grammarMapLanes"></div>
+    </section>
     <div class="grammar-layout" id="grammarLayout" hidden>
-      <section class="grammar-library" aria-labelledby="grammarLibraryTitle"><h3 id="grammarLibraryTitle">Карта тем</h3><input class="grammar-search" id="grammarSearch" type="search" placeholder="Поиск темы…" aria-label="Найти грамматическую тему"><div class="grammar-groups" id="grammarGroups" aria-label="Группы грамматических тем"></div><div class="grammar-lessons" id="grammarLessons"></div></section>
-      <section class="grammar-lesson" id="grammarLessonDetail" aria-label="Объяснение грамматической темы"></section>
+      <section id="grammarLibrary" class="grammar-library" aria-labelledby="grammarLibraryTitle">
+        <h3 id="grammarLibraryTitle">Справочник правил</h3>
+        <input class="grammar-search" id="grammarSearch" type="search" placeholder="Например: たい, tai или хочу" aria-label="Найти правило">
+        <div class="grammar-groups" id="grammarGroups" aria-label="Группы грамматических тем"></div>
+        <div class="grammar-lessons" id="grammarLessons"></div>
+      </section>
+      <section class="grammar-lesson" id="grammarLessonDetail" aria-label="Объяснение грамматической темы" hidden></section>
     </div>
     <section class="grammar-practice" id="grammarPractice" aria-label="Тренировка грамматики" hidden></section>
     <div class="grammar-transfer"><button class="link" id="grammarExport" type="button">Сохранить весь прогресс</button><button class="link" id="grammarImport" type="button">Загрузить прогресс</button><button class="link" id="grammarReset" type="button">Сбросить грамматику</button></div>
     <p class="grammar-message" id="grammarMessage" role="status" aria-live="polite"></p>
-    <p class="grammar-note">Повторения: от 10 минут до нескольких дней и месяцев. После ошибки тема возвращается в той же сессии. Подсказка не засчитывается как самостоятельное воспоминание. Связи с аккаунтом или платной подпиской Bunpro нет.</p>
+    <p class="grammar-note">Повторения: от 10 минут до нескольких дней и месяцев. После ошибки тема возвращается в той же сессии. Подсказка не засчитывается как самостоятельное воспоминание. Это вводная подборка тем N5. Для занятий не нужен аккаунт Bunpro.</p>
   </section>
 
-  <section class="app-view course-view" id="courseView" role="tabpanel" aria-labelledby="courseTab" hidden>
-    <header class="grammar-hero"><div><p class="grammar-eyebrow">Отдельный курс · EasyTravel</p><h2>Японский с нуля до N5</h2><p>Для просмотра нужны локальные видео: подключите папку Video на своём устройстве. Объяснения и задания доступны и без видео.</p></div><span class="grammar-hero-mark" aria-hidden="true">学</span></header>
-    <div class="course-toolbar"><button class="grammar-secondary" id="courseMapButton" type="button">Карта курса</button><button class="grammar-secondary" id="courseConnect" type="button">Подключить папку Video</button><button class="btn" id="courseReview" type="button">Повторить</button><input id="courseFolder" type="file" accept="video/mp4" webkitdirectory multiple hidden></div>
-    <p class="grammar-note">Файлы видео остаются на вашем устройстве. Выберите папку Video, чтобы смотреть их прямо здесь; после перезагрузки подключите её снова. Уроки 1–24 идут по порядку. Кандзи — дополнительный урок.</p>
-    <div class="grammar-metrics" id="courseMetrics"></div>
-    <div id="courseMap" class="course-map" aria-label="Карта видеокурса"></div>
-    <section id="courseLesson" class="course-lesson" aria-label="Урок видеокурса" hidden></section>
-    <section id="coursePractice" class="grammar-practice" aria-label="Практика видеокурса" hidden></section>
-    <div class="grammar-transfer"><button class="link" id="courseExport" type="button">Сохранить весь прогресс</button><button class="link" id="courseImport" type="button">Загрузить прогресс</button><button class="link" id="courseReset" type="button">Сбросить только видеокурс</button></div>
-    <p class="grammar-message" id="courseMessage" role="status" aria-live="polite"></p>
-    <p class="grammar-note">Видео — материалы EasyTravel. Объяснения и упражнения тренажёра созданы отдельно; это не официальный пакет заданий автора и не сертификат курса. Прогресс этого курса независим от каны и раздела «Грамматика».</p>
-  </section>
   <section class="app-view vocabulary-view" id="vocabularyView" role="tabpanel" aria-labelledby="vocabularyTab" hidden>
     <header class="grammar-hero"><div><p class="grammar-eyebrow">800 слов и выражений · русский перевод</p><h2>Словарь для повседневной жизни</h2><p>База с ориентиром N5 и полезное расширение выше N5. Карточки с чтением, ромадзи и примерами — учите по 10 новых слов и возвращайтесь к повторениям.</p></div><span class="grammar-hero-mark" aria-hidden="true">語</span></header>
     <div class="grammar-metrics" id="vocabMetrics"></div>
@@ -1211,12 +1216,6 @@
     <p class="grammar-message" id="vocabMessage" role="status" aria-live="polite"></p>
     <p class="vocab-source">300 существительных · 150 глаголов · 100 прилагательных · 50 наречий · 30 местоимений и указательных слов · 70 слов для чисел и времени · 100 выражений. Это учебная подборка, не официальный список JLPT. Написания и чтения сверены с <a href="https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html" target="_blank" rel="noopener">JMdict / EDRDG</a> (<a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">CC BY-SA 4.0</a>); русские переводы и примеры составлены отдельно. Составные фразы проверены вручную.</p>
     <dialog class="vocab-dialog" id="vocabDialog" aria-labelledby="vocabDialogTitle"><header><h3 id="vocabDialogTitle" lang="ja"></h3><button class="grammar-secondary" id="vocabDialogClose" type="button" aria-label="Закрыть карточку">✕</button></header><div id="vocabDialogBody"></div></dialog>
-  </section>
-  <section class="app-view exploration-view" id="explorationView" role="tabpanel" aria-labelledby="explorationTab" hidden>
-    <header class="grammar-hero"><div><p class="grammar-eyebrow">Без оценок, штрафов и обязательных серий</p><h2>Исследование японского</h2><p>Изучай японский через открытия и реальные ситуации</p></div><span class="grammar-hero-mark" aria-hidden="true">探</span></header>
-    <div class="grammar-metrics" id="explorationMetrics"></div><div id="explorationHome"></div><section class="exp-stage" id="explorationStage" hidden aria-label="Этап исследования"></section>
-    <div class="grammar-transfer"><button class="link" id="expExport">Сохранить весь прогресс</button><button class="link" id="expImport">Загрузить прогресс</button><button class="link" id="expReset">Сбросить только исследования</button></div><p id="explorationMessage" class="grammar-message" role="status" aria-live="polite"></p>
-    <p class="grammar-note">Самостоятельная адаптация идей исследовательского обучения, вдохновлённая педагогическими взглядами Жака Фреско; не официальная методика. Сценарии доступны свободно. Просмотр объяснения не считается самостоятельным освоением.</p>
   </section>
   <section class="app-view statistics-view" id="statisticsView" role="tabpanel" aria-labelledby="statisticsTab" hidden>
     <section class="anki-dashboard" aria-labelledby="activityTitle">
@@ -1428,9 +1427,7 @@ const ALL_CARDS_SOURCE = [
 const STORAGE_KEY = "kanaTrainerProgressV1";
 const SETTINGS_KEY = "kanaTrainerSettingsV1";
 const GRAMMAR_STORAGE_KEY = "kanaTrainerGrammarV1";
-const COURSE_STORAGE_KEY = "kanaTrainerVideoCourseV1";
 const VOCABULARY_STORAGE_KEY = "kanaTrainerVocabularyV1";
-const EXPLORATION_STORAGE_KEY = "kanaTrainerExplorationV1";
 const HISTORY_KEY = "kanaTrainerHistoryV1";
 
 function loadProgress(){
@@ -2033,15 +2030,11 @@ const el = {
   closeHelp: document.getElementById("closeHelp"),
   trainerTab: document.getElementById("trainerTab"),
   grammarTab: document.getElementById("grammarTab"),
-  courseTab: document.getElementById("courseTab"),
   vocabularyTab: document.getElementById("vocabularyTab"),
-  explorationTab: document.getElementById("explorationTab"),
   statisticsTab: document.getElementById("statisticsTab"),
   trainerView: document.getElementById("trainerView"),
   grammarView: document.getElementById("grammarView"),
-  courseView: document.getElementById("courseView"),
   vocabularyView: document.getElementById("vocabularyView"),
-  explorationView: document.getElementById("explorationView"),
   statisticsView: document.getElementById("statisticsView"),
   todayStudySummary: document.getElementById("todayStudySummary"),
   activityCalendar: document.getElementById("activityCalendar"),
@@ -3024,26 +3017,21 @@ function renderStatisticsDashboard(){
 
 function switchAppView(viewName){
   if(viewSwitching) return;
-  const views = {trainer:el.trainerView,grammar:el.grammarView,course:el.courseView,vocabulary:el.vocabularyView,statistics:el.statisticsView,exploration:el.explorationView};
+  const views = {trainer:el.trainerView,grammar:el.grammarView,vocabulary:el.vocabularyView,statistics:el.statisticsView};
   if(!views[viewName] || activeView === viewName) return;
   ignoreSpeed();
   const currentView = views[activeView],nextView = views[viewName];
   const keepTabFocus = document.activeElement?.getAttribute("role") === "tab";
   clearTimeout(reviewWakeTimer);cancelActiveFeedback();
   window.KanaGrammar?.onViewChange(false);
-  window.KanaVideoCourse?.onViewChange(false);
   window.KanaVocabulary?.onViewChange(false);
-  window.KanaExploration?.onViewChange(false);
   activeView = viewName;
-  if(viewName === "exploration") window.history.replaceState(null,"","#exploration");
-  else if(window.location.hash === "#exploration") window.history.replaceState(null,"",`#${viewName}`);
   if(viewName === "vocabulary" && window.location.hash !== "#vocabulary") window.history.replaceState(null,"","#vocabulary");
   if(viewName !== "grammar" && window.location.hash.startsWith("#grammar")) window.history.replaceState(null,"",`#${viewName}`);
-  if(viewName !== "course" && window.location.hash.startsWith("#course")) window.history.replaceState(null,"",`#${viewName}`);
   if(viewName !== "vocabulary" && window.location.hash === "#vocabulary") window.history.replaceState(null,"",`#${viewName}`);
 
   viewSwitching = true;
-  [el.trainerTab,el.grammarTab,el.courseTab,el.vocabularyTab,el.statisticsTab,el.explorationTab].forEach(tab => {
+  [el.trainerTab,el.grammarTab,el.vocabularyTab,el.statisticsTab].forEach(tab => {
     const selected = tab.dataset.view === viewName;
     tab.setAttribute("aria-selected",String(selected));tab.tabIndex = selected ? 0 : -1;
   });
@@ -3059,9 +3047,7 @@ function switchAppView(viewName){
     nextView.classList.add("is-entering");
     if(viewName === "statistics") renderStatisticsDashboard();
     if(viewName === "grammar") window.KanaGrammar?.onViewChange(true);
-    if(viewName === "course") window.KanaVideoCourse?.onViewChange(true);
     if(viewName === "vocabulary") window.KanaVocabulary?.onViewChange(true);
-    if(viewName === "exploration") window.KanaExploration?.onViewChange(true);
     if(viewName === "trainer"){
       if(state.screen === "question" && !state.round) startQuestion();
       else {
@@ -3938,7 +3924,7 @@ document.querySelectorAll("[data-stat-filter]").forEach(stat => {
   stat.addEventListener("blur", () => setHeatmapFilter(null));
 });
 
-const appTabs = [el.trainerTab,el.grammarTab,el.courseTab,el.vocabularyTab,el.statisticsTab,el.explorationTab];
+const appTabs = [el.trainerTab,el.grammarTab,el.vocabularyTab,el.statisticsTab];
 appTabs.forEach((tab,index) => {
   tab.addEventListener("click", () => switchAppView(tab.dataset.view));
   tab.addEventListener("keydown", event => {
@@ -3971,18 +3957,15 @@ function setTransferStatus(message,isError = false){
   el.transferStatus.classList.toggle("is-error",isError);
   const grammarMessage = document.getElementById("grammarMessage");
   if(grammarMessage){grammarMessage.textContent = message;grammarMessage.classList.toggle("is-error",isError)}
-  const courseMessage = document.getElementById("courseMessage");
-  if(courseMessage){courseMessage.textContent = message;courseMessage.classList.toggle("is-error",isError)}
   const vocabMessage = document.getElementById("vocabMessage");
   if(vocabMessage){vocabMessage.textContent = message;vocabMessage.classList.toggle("is-error",isError)}
-  const expMessage=document.getElementById('explorationMessage');if(expMessage){expMessage.textContent=message;expMessage.classList.toggle('is-error',isError)}
 }
 
 function exportProgress(){
   persistSettings();
   const backup = {
     app:"kana-trainer",version:1,exportedAt:new Date().toISOString(),
-    progress,history:studyHistory,settings:loadSettings(),grammarProgress:window.KanaGrammar?.getProgress() || {},courseProgress:window.KanaVideoCourse?.getProgress() || {},vocabularyProgress:window.KanaVocabulary?.getProgress() || {},explorationProgress:window.KanaExploration?.getProgress() || {}
+    progress,history:studyHistory,settings:loadSettings(),grammarProgress:window.KanaGrammar?.getProgress() || {},vocabularyProgress:window.KanaVocabulary?.getProgress() || {}
   };
   const blob = new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url = URL.createObjectURL(blob);
@@ -3990,7 +3973,7 @@ function exportProgress(){
   link.href = url;link.download = `kana-progress-${localDateKey()}.json`;
   document.body.appendChild(link);link.click();link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url),1000);
-  setTransferStatus("Резервная копия сохранена: кана, грамматика, видеокурс, словарь, исследования, повторения и история. Сами видео в неё не входят.");
+  setTransferStatus("Резервная копия сохранена: кана, грамматика, словарь, повторения и история.");
 }
 
 function validateProgressBackup(data){
@@ -4086,19 +4069,12 @@ function validateProgressBackup(data){
     if(!window.KanaGrammar) throw new Error("Модуль грамматики не загрузился. Обновите страницу перед импортом.");
     cleanGrammar = window.KanaGrammar.validateProgress(data.grammarProgress);
   }
-  let cleanCourse=null;
-  if(wrapped && data.courseProgress != null){
-    if(!window.KanaVideoCourse) throw new Error("Видеокурс не загрузился. Обновите страницу перед импортом.");
-    cleanCourse=window.KanaVideoCourse.validateProgress(data.courseProgress);
-  }
   let cleanVocabulary=null;
   if(wrapped && data.vocabularyProgress != null){
     if(!window.KanaVocabulary) throw new Error("Словарь не загрузился. Обновите страницу перед импортом.");
     cleanVocabulary=window.KanaVocabulary.validateProgress(data.vocabularyProgress);
   }
-  let cleanExploration=null;
-  if(wrapped && data.explorationProgress!=null){if(!window.KanaExploration)throw new Error('Исследования не загрузились. Обновите страницу.');cleanExploration=window.KanaExploration.validateProgress(data.explorationProgress)}
-  return {progress:cleanProgress,history:cleanHistory,settings:cleanSettings,grammarProgress:cleanGrammar,courseProgress:cleanCourse,vocabularyProgress:cleanVocabulary,explorationProgress:cleanExploration};
+  return {progress:cleanProgress,history:cleanHistory,settings:cleanSettings,grammarProgress:cleanGrammar,vocabularyProgress:cleanVocabulary};
 }
 
 function resetSessionState(){
@@ -4121,25 +4097,20 @@ async function importProgress(file){
     const learned = Object.values(imported.progress).filter(p => p.seenTotal > 0).length;
     const totalAnswers = Object.values(imported.progress).reduce((sum,p) => sum + p.seenTotal,0);
     const grammarInfo = imported.grammarProgress === null ? "Грамматика не изменится (в этой копии её нет)." : `Тем грамматики: ${Object.keys(imported.grammarProgress).length}; её текущий прогресс тоже будет заменён.`;
-    const courseInfo=imported.courseProgress === null ? "Видеокурс не изменится (в этой копии его нет)." : "Прогресс видеокурса тоже будет заменён.";
-    const vocabInfo=(imported.vocabularyProgress === null ? "Словарь не изменится (в этой копии его нет)." : "Прогресс словаря тоже будет заменён.")+(imported.explorationProgress===null?" Исследования не изменятся.":" Прогресс исследований также будет заменён.");
-    if(!window.confirm(`Загрузить прогресс: ${learned} изученных знаков, ${totalAnswers} ответов? Текущий прогресс каны и история будут заменены. ${grammarInfo} ${courseInfo} ${vocabInfo} Для резервной копии используйте «Сохранить прогресс».`)){
+    const vocabInfo=imported.vocabularyProgress === null ? "Словарь не изменится (в этой копии его нет)." : "Прогресс словаря тоже будет заменён.";
+    if(!window.confirm(`Загрузить прогресс: ${learned} изученных знаков, ${totalAnswers} ответов? Текущий прогресс каны и история будут заменены. ${grammarInfo} ${vocabInfo} Для резервной копии используйте «Сохранить прогресс».`)){
       setTransferStatus("Загрузка отменена.");return;
     }
     const keys = [STORAGE_KEY,HISTORY_KEY,SETTINGS_KEY];
     if(imported.grammarProgress !== null) keys.push(GRAMMAR_STORAGE_KEY);
-    if(imported.courseProgress !== null) keys.push(COURSE_STORAGE_KEY);
     if(imported.vocabularyProgress !== null) keys.push(VOCABULARY_STORAGE_KEY);
-    if(imported.explorationProgress !== null) keys.push(EXPLORATION_STORAGE_KEY);
     const previous = keys.map(key => localStorage.getItem(key));
     try{
       localStorage.setItem(STORAGE_KEY,JSON.stringify(imported.progress));
       localStorage.setItem(HISTORY_KEY,JSON.stringify(imported.history));
       if(imported.settings) localStorage.setItem(SETTINGS_KEY,JSON.stringify(imported.settings));
       if(imported.grammarProgress !== null) localStorage.setItem(GRAMMAR_STORAGE_KEY,JSON.stringify(imported.grammarProgress));
-      if(imported.courseProgress !== null) localStorage.setItem(COURSE_STORAGE_KEY,JSON.stringify(imported.courseProgress));
       if(imported.vocabularyProgress !== null) localStorage.setItem(VOCABULARY_STORAGE_KEY,JSON.stringify(imported.vocabularyProgress));
-      if(imported.explorationProgress !== null) localStorage.setItem(EXPLORATION_STORAGE_KEY,JSON.stringify(imported.explorationProgress));
     }catch(error){
       keys.forEach((key,index) => {
         try{if(previous[index] === null) localStorage.removeItem(key);else localStorage.setItem(key,previous[index])}catch(_error){}
@@ -4148,9 +4119,7 @@ async function importProgress(file){
     }
     progress = imported.progress;studyHistory = imported.history;
     if(imported.grammarProgress !== null) window.KanaGrammar.setProgress(imported.grammarProgress,{persist:false});
-    if(imported.courseProgress !== null) window.KanaVideoCourse.setProgress(imported.courseProgress,{persist:false});
     if(imported.vocabularyProgress !== null) window.KanaVocabulary.setProgress(imported.vocabularyProgress,{persist:false});
-    if(imported.explorationProgress !== null) window.KanaExploration.setProgress(imported.explorationProgress,{persist:false});
     resetSessionState();
     if(imported.settings){
       el.swDakuten.classList.toggle("on",imported.settings.includeDakuten);
@@ -4179,17 +4148,15 @@ el.btnMotion.addEventListener("click",() => {
 ====================================================================== */
 
 el.btnReset.addEventListener("click", () => {
-  const ok = window.confirm("Сбросить весь прогресс каны, грамматики, видеокурса, словаря и исследований, расписание повторений и историю статистики? Это нельзя отменить.");
+  const ok = window.confirm("Сбросить весь прогресс каны, грамматики и словаря, расписание повторений и историю статистики? Это нельзя отменить.");
   if(!ok) return;
-  const keys=[STORAGE_KEY,HISTORY_KEY,GRAMMAR_STORAGE_KEY,COURSE_STORAGE_KEY,VOCABULARY_STORAGE_KEY,EXPLORATION_STORAGE_KEY],previous=keys.map(key=>localStorage.getItem(key));
+  const keys=[STORAGE_KEY,HISTORY_KEY,GRAMMAR_STORAGE_KEY,VOCABULARY_STORAGE_KEY],previous=keys.map(key=>localStorage.getItem(key));
   try{keys.forEach(key=>localStorage.setItem(key,"{}"))}catch(error){
     keys.forEach((key,index)=>{try{if(previous[index]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[index])}catch(_error){}});
     setTransferStatus("Не удалось сбросить прогресс. Освободите место в браузере и попробуйте снова.",true);return;
   }
   window.KanaGrammar?.setProgress({},{persist:false});
-  window.KanaVideoCourse?.setProgress({},{persist:false});
   window.KanaVocabulary?.setProgress({},{persist:false});
-  window.KanaExploration?.setProgress({},{persist:false});
   progress = {};
   studyHistory = {};
   resetSessionState();
@@ -4258,9 +4225,7 @@ if(loadSettings() || Object.keys(studyHistory).length || Object.values(progress)
 
 window.KanaGrammarHost = {
   openGrammar:()=>switchAppView("grammar"),
-  openCourse:()=>switchAppView("course"),
   openVocabulary:()=>switchAppView("vocabulary"),
-  openExploration:()=>switchAppView("exploration"),
   speak:speakKana,tone:playFeedbackTone,soundEnabled:()=>state.soundEnabled,
   cancelSpeech,
   exportProgress,importProgress:()=>el.progressFile.click()
@@ -4268,19 +4233,12 @@ window.KanaGrammarHost = {
 
 })();
 </script>
-<script src="grammar-data.js?v=20261011-2"></script>
-<script src="grammar.js?v=20261011-4"></script>
+<script src="grammar-data.js?v=20261214-1"></script>
+<script src="grammar.js?v=20261214-1"></script>
 <script>window.KanaGrammar.init(window.KanaGrammarHost);</script>
-<script src="video-course-manifest.js?v=20261011-2"></script>
-<script src="video-course-data.js?v=20261011-2"></script>
-<script src="video-course.js?v=20261011-2"></script>
-<script>window.KanaVideoCourse.init(window.KanaGrammarHost);</script>
 <script src="vocabulary-data.js?v=20261026-1"></script>
-<script src="vocabulary.js?v=20261027-1"></script>
+<script src="vocabulary.js?v=20261214-1"></script>
 <script>window.KanaVocabulary.init(window.KanaGrammarHost);</script>
-<script src="exploration-data.js?v=20261030-1"></script>
-<script src="exploration.js?v=20261030-1"></script>
-<script>window.KanaExploration.init(window.KanaGrammarHost);</script>
 
 </body>
 </html>

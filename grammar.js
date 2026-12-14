@@ -43,6 +43,7 @@
       ...lesson.meaningQuestions.map((question,index)=>({...question,type:"meaning",index,key:`meaning:${index}`})),
       ...lesson.questions.map((question,index)=>({...question,type:"fill",index,key:`fill:${index}`})),
       ...lesson.choiceQuestions.map((question,index)=>({...question,type:"choice",index,key:`choice:${index}`})),
+      {...lesson.production,type:"fill",index:lesson.questions.length,key:"compose:0",production:true},
       ...(lesson.combinationQuestions || []).map((question,index)=>({...question,type:"combine",index,key:`combine:${index}`}))
     ];
   }
@@ -61,14 +62,18 @@
     const cursor=(data[lessonId]?.practiceSeen || 0)+(data[lessonId]?.questionCursor || 0);
     for(let i=0;i<remaining.length && selected.length<3;i++)add(remaining[(cursor+i)%remaining.length]);
     const exercises=getExercises(lesson),base=exercises.filter(q=>q.type!=="combine");
-    const order=[0,1,7,2,3,8,4,5,6],current=order.map(i=>({lessonId,type:base[i].type,index:base[i].index,role:"new"}));
+    const order=["meaning:0","fill:0","compose:0","choice:0","fill:1","fill:2","choice:1","fill:3","fill:4","fill:5"];
+    const current=order.map(key=>{
+      const {type,index}=base.find(q=>q.key===key);
+      return {lessonId,type,index,role:"new"};
+    });
     exercises.filter(q=>q.type==="combine").forEach((q,i)=>current.splice(Math.min(current.length,4+i*5),0,{lessonId,type:q.type,index:q.index,role:"combine"}));
     const recall=selected.flatMap(item=>[
       {lessonId:item.id,type:"meaning",index:0,role:"recall"},
       {lessonId:item.id,type:"fill",index:(data[item.id].practiceSeen || data[item.id].questionCursor || 0)%item.questions.length,role:"recall"}
     ]);
     const queue=[];
-    current.forEach((item,i)=>{queue.push(item);if((i+1)%2===0 && recall.length)queue.push(recall.shift())});
+    current.forEach((item,i)=>{queue.push(item);if(i>=2 && i%2===0 && recall.length)queue.push(recall.shift())});
     queue.push(...recall);
     return {queue,previousLessonIds:selected.map(item=>item.id),newCount:base.length,combinationCount:exercises.length-base.length,recallCount:selected.length*2};
   }
@@ -125,7 +130,8 @@
       if(!converted)return false;
       const readings=[expected];
       if(expected==="は")readings.push("わ");
-      if(expected==="を")readings.push("お");
+      if(expected.endsWith("を"))readings.push(expected.slice(0,-1)+"お");
+      if(expected==="わたしは")readings.push("わたしわ");
       if(expected==="へ")readings.push("え");
       if(expected.startsWith("では"))readings.push("でわ"+expected.slice(2));
       if(expected==="はいけません")readings.push("わいけません");
@@ -182,6 +188,10 @@
       if(value.drillSolved != null && (!Array.isArray(value.drillSolved) || value.drillSolved.some(key=>!exerciseKeys.has(key)))) throw new Error("Повреждён прогресс закрепления.");
       item.drillSolved = [...new Set(value.drillSolved || [])];
       if(item.practiceCorrect+item.practiceLapses > item.practiceSeen || item.drillSolved.length > item.practiceCorrect) throw new Error("Счётчики закрепления не совпадают.");
+      // Старые версии сохраняли только ключи решённых заданий, без даты прохождения.
+      if(!item.lessonCompletedAt && !item.drillSolved.includes("compose:0") && item.drillSolved.length===exerciseKeys.size-1){
+        item.lessonCompletedAt=item.lastPracticeAt || item.startedAt || 1;
+      }
       clean[id] = item;
     });
     if(Object.keys(data).length && !Object.keys(clean).length) throw new Error("Не найдены знакомые грамматические темы.");
@@ -221,90 +231,150 @@
   }
   function renderAnswerStats(p){
     const s=getAnswerStats(p);
-    if(!s.total) return '<span class="grammar-accuracy"><span class="grammar-accuracy-title">Точность ответов · пока нет данных</span><span class="grammar-accuracy-bar is-empty" aria-hidden="true"></span></span>';
+    if(!s.total) return "";
     const text=`Верно ${Math.round(s.correctPercent)}% · Ошибки ${Math.round(s.wrongPercent)}%${s.hinted ? ` · С подсказкой ${Math.round(s.hintedPercent)}%` : ""}`;
     const counts=`${s.total} ответов: ${s.correct} самостоятельно, ${s.wrong} ошибок, ${s.hinted} с подсказкой. Учитываются все попытки в уроках и повторениях.`;
     return `<span class="grammar-accuracy" title="${counts}"><span class="grammar-accuracy-title">${text}</span><span class="grammar-accuracy-bar" role="img" aria-label="${text}. ${counts}"><i class="is-correct" style="width:${s.correctPercent}%"></i><i class="is-wrong" style="width:${s.wrongPercent}%"></i><i class="is-hinted" style="width:${s.hintedPercent}%"></i></span><small>${s.total} ответов · за всё время</small></span>`;
   }
+  function nextInRoute(){
+    return lessons.find(lesson=>!isLessonCompleted(lesson.id)) || lessons[0];
+  }
+  function openLesson(lesson){
+    selectedId=lesson.id;setScreen("lesson");
+  }
   function renderMetrics(){
-    const entries = Object.values(progress).filter(p=>p.startedAt>0),seen = entries.reduce((sum,p)=>sum+p.seen,0),correct = entries.reduce((sum,p)=>sum+p.correct,0);
-    const values = [[Object.values(progress).filter(p=>p.startedAt || p.practiceSeen).length,"Тем начато"],[getDueLessonIds(progress).length,"К повторению"],
-      [lessons.filter(lesson=>isLessonCompleted(lesson.id)).length,"Уроков пройдено"],[seen ? `${Math.round(correct/seen*100)}%` : "—","Повторы без подсказок"]];
-    ui.metrics.innerHTML = values.map(([value,label])=>`<div class="grammar-metric"><strong>${value}</strong><span>${label}</span></div>`).join("");
-    ui.review.textContent = `Повторить · ${getDueLessonIds(progress).length}`;
+    const due=getDueLessonIds(progress).length;
+    ui.review.hidden=currentScreen==="practice" || !due;
+    ui.review.textContent=due ? "Повторить · "+due : "Повторить";
+    const stats=Object.values(progress).map(getAnswerStats).filter(s=>s.total);
+    ui.metrics.hidden=currentScreen!=="map" || !stats.length;
+    if(ui.metrics.hidden)return;
+    const total=stats.reduce((n,s)=>n+s.total,0),correct=stats.reduce((n,s)=>n+s.correct,0);
+    const values=[[stats.length,"Тем начато"],[lessons.filter(l=>isLessonCompleted(l.id)).length,"Уроков пройдено"],
+      [total,"Ответов"],[Math.round(100*correct/total)+"%","Верно без подсказок"]];
+    ui.metrics.innerHTML=values.map(([value,label])=>`<div class="grammar-metric"><strong>${value}</strong><span>${label}</span></div>`).join("");
   }
   function renderMap(){
-    const names = {new:"Новые",due:"К повторению",learning:"Изучаются",completed:"Пройдены",mastered:"Закреплены"};
-    ui.mapFilters.innerHTML = "";
-    [["all","Все темы"],...Object.entries(names)].forEach(([filter,title])=>{
-      const button = document.createElement("button");button.type="button";button.className="grammar-group";
-      const count = lessons.filter(lesson=>filter === "all" || (filter === "completed" ? isLessonCompleted(lesson.id) : category(progress[lesson.id],lesson.id) === filter)).length;
-      button.textContent=`${title} · ${count}`;button.setAttribute("aria-pressed",String(filter === mapFilter));
-      button.addEventListener("click",()=>{mapFilter=filter;renderMap()});ui.mapFilters.appendChild(button);
+    const next=nextInRoute(),finished=isLessonCompleted(next.id);
+    const fresh=next===lessons[0] && !getAnswerStats(progress[next.id]).total && !finished;
+    ui.resume.textContent=finished ? "Повторить с урока 1" : fresh ? "Начать с урока 1" : "Продолжить урок "+next.routeNumber;
+    ui.hint.textContent=finished ? "Маршрут пройден. Можно вернуться к любому правилу." : fresh ?
+      "Начните с простого утверждения и шаг за шагом собирайте собственные фразы." : next.title+" · "+next.meaning;
+    const names={all:"Все темы",new:"Новые",due:"К повторению",learning:"Изучаются",completed:"Пройдены",mastered:"Закреплены"};
+    const matches=(lesson,key)=>key==="all" || (key==="completed" ? isLessonCompleted(lesson.id) : category(progress[lesson.id],lesson.id)===key);
+    ui.mapFilters.replaceChildren();
+    ui.mapFilters.hidden=ui.metrics.hidden;
+    if(ui.mapFilters.hidden || !lessons.some(l=>matches(l,mapFilter)))mapFilter="all";
+    if(!ui.mapFilters.hidden)Object.entries(names).forEach(([key,title])=>{
+      const count=lessons.filter(l=>matches(l,key)).length;
+      if(!count)return;
+      const button=document.createElement("button");button.type="button";button.className="grammar-group";
+      button.textContent=`${title} · ${count}`;button.setAttribute("aria-pressed",String(key===mapFilter));
+      button.addEventListener("click",()=>{mapFilter=key;renderMap()});ui.mapFilters.appendChild(button);
     });
-    ui.mapLanes.innerHTML = "";
-    Object.entries(GROUPS).filter(([key])=>key!=="all").forEach(([key,label],index)=>{
-      const cards = lessons.filter(lesson=>lesson.group===key && (mapFilter==="all" || (mapFilter==="completed" ? isLessonCompleted(lesson.id) : category(progress[lesson.id],lesson.id)===mapFilter)));
-      if(!cards.length) return;
-      const lane=document.createElement("section");lane.className="grammar-map-lane";
-      lane.innerHTML=`<h4><span>${index+1}</span>${label}<small>${cards.length} тем</small></h4>`;
-      cards.forEach(lesson=>{
-        const p=progress[lesson.id],status=category(p,lesson.id),total=getExercises(lesson).length,solved=p?.drillSolved?.length || 0;
-        const label={new:"Новая тема",due:"Пора повторить",learning:"Изучается",completed:"Урок пройден",mastered:"Закреплена"}[status]+(isLessonCompleted(lesson.id) && status!=="completed" ? " · Урок пройден" : "");
-        const button=document.createElement("button");button.type="button";button.className=`grammar-map-node ${status}`;button.dataset.lessonId=lesson.id;
-        button.innerHTML=`<span class="grammar-map-node-top"><strong lang="ja">${escape(lesson.title)}</strong><i class="grammar-status-dot ${status}" aria-hidden="true"></i></span><span class="grammar-map-node-meaning">${escape(lesson.meaning)}</span><span class="grammar-map-node-status">${label}${p?.startedAt && status!=="due" ? ` · ${duration(p.nextReviewAt-Date.now())}` : ""}</span><span class="grammar-map-progress" role="progressbar" aria-label="Закрепление темы" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${solved}"><i style="width:${solved/total*100}%"></i></span><small>Закрепление ${solved}/${total} · ${lesson.examples.length} примеров</small>`;
-        button.insertAdjacentHTML("afterbegin",`<span class="grammar-map-route">Урок ${lesson.routeNumber}</span>`);
-        button.insertAdjacentHTML("beforeend",renderAnswerStats(p));
-        button.addEventListener("click",()=>{selectedId=lesson.id;setScreen("library")});lane.appendChild(button);
-      });
-      ui.mapLanes.appendChild(lane);
+    ui.mapLanes.replaceChildren();
+    lessons.filter(l=>matches(l,mapFilter)).forEach(lesson=>{
+      const p=progress[lesson.id],status=category(p,lesson.id);
+      const button=document.createElement("button");button.type="button";button.className="grammar-map-node "+status;button.dataset.lessonId=lesson.id;
+      button.innerHTML=`<span class="grammar-map-route">Урок ${lesson.routeNumber}</span>
+        <strong lang="ja">${escape(lesson.title)}</strong><span class="grammar-map-node-meaning">${escape(lesson.meaning)}</span>`;
+      if(getAnswerStats(p).total){
+        const label={due:"Пора повторить",learning:"Изучается",completed:"Урок пройден",mastered:"Закреплена"}[status] || "Изучается";
+        const total=getExercises(lesson).length,solved=p.drillSolved?.length || 0;
+        button.insertAdjacentHTML("beforeend",`<span class="grammar-map-node-status">${label}${isLessonCompleted(lesson.id) && status!=="completed" ? " · Урок пройден" : ""}${p.startedAt && status!=="due" ? " · "+duration(p.nextReviewAt-Date.now()) : ""}</span>
+          <span class="grammar-map-progress" role="progressbar" aria-label="Закрепление темы" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${solved}"><i style="width:${solved/total*100}%"></i></span>
+          <small>Закрепление ${solved}/${total}</small>${renderAnswerStats(p)}`);
+      }
+      button.addEventListener("click",()=>openLesson(lesson));ui.mapLanes.appendChild(button);
     });
-    if(!ui.mapLanes.children.length) ui.mapLanes.innerHTML='<p class="grammar-note">В этой группе пока нет тем. Выберите другой фильтр.</p>';
   }
   function setScreen(screen,updateURL = true){
     clearTimeout(wakeTimer);stopAudio();session=null;currentScreen=screen;
-    ui.map.hidden=screen!=="map";ui.layout.hidden=screen!=="library";ui.practice.hidden=true;
-    ui.mapTab.setAttribute("aria-pressed",String(screen==="map"));ui.lessonsTab.setAttribute("aria-pressed",String(screen==="library"));
-    renderMetrics();renderMap();renderLibrary();renderLesson();
+    ui.hero.hidden=ui.map.hidden=screen!=="map";
+    ui.mapTab.hidden=screen==="map";ui.lessonsTab.hidden=screen!=="lesson";
+    ui.layout.hidden=screen==="map";ui.practice.hidden=true;
+    ui.library.hidden=screen!=="library";ui.detail.hidden=screen!=="lesson";
+    renderMetrics();
+    if(screen==="map")renderMap();
+    else if(screen==="library")renderLibrary();
+    else renderLesson();
     if(updateURL){
-      const hash=screen==="map" ? "#grammar-map" : `#grammar/lesson/${encodeURIComponent(selectedId)}`;
+      const hash=screen==="map" ? "#grammar-map" : screen==="library" ? "#grammar-lessons" : `#grammar/lesson/${encodeURIComponent(selectedId)}`;
       if(window.location.hash!==hash) window.history.pushState(null,"",hash);
+      if(active && ui.hero.parentElement.getBoundingClientRect().top<0) ui.hero.parentElement.scrollIntoView({block:"start"});
     }
+    scheduleWake();
+  }
+  function scheduleWake(){
+    const future=Object.values(progress).filter(p=>p.startedAt && p.nextReviewAt>Date.now()).map(p=>p.nextReviewAt);
+    if(active && future.length)wakeTimer=window.setTimeout(()=>{
+      renderMetrics();
+      if(currentScreen==="map")renderMap();
+      else if(currentScreen==="library")renderLibrary();
+      else if(getDueLessonIds(progress).includes(selectedId)){
+        const button=ui.detail.querySelector("#grammarLearnLesson");
+        button.disabled=false;button.textContent="Повторить тему";
+        ui.detail.querySelector(".grammar-timing").textContent="Пора повторить";
+      }
+      scheduleWake();
+    },Math.min(2147483647,Math.max(100,Math.min(...future)-Date.now()+50)));
   }
   function applyRoute(){
     const match=window.location.hash.match(/^#grammar\/lesson\/([a-z0-9-]+)$/);
-    if(match && knownIds.has(match[1])){selectedId=match[1];setScreen("library",false)}
+    if(match && knownIds.has(match[1])){selectedId=match[1];setScreen("lesson",false)}
     else setScreen(window.location.hash==="#grammar-lessons" ? "library" : "map",false);
   }
   function renderLibrary(){
-    renderMetrics();ui.lessons.innerHTML = "";
-    const matches = lessons.filter(lesson => (group === "all" || lesson.group === group)
-      && (!query || `${lesson.title} ${lesson.meaning} ${lesson.explanation}`.toLowerCase().includes(query)));
-    matches.forEach(lesson => {
-      const status = category(progress[lesson.id],lesson.id);
-      const label = {new:"Новая тема",due:"К повторению",learning:"Изучается",completed:"Урок пройден",mastered:"Закреплена"}[status]+(isLessonCompleted(lesson.id) && status!=="completed" ? " · Урок пройден" : "");
-      const button = document.createElement("button");
-      button.type = "button";button.className = "grammar-lesson-button";button.dataset.lessonId = lesson.id;
-      button.setAttribute("aria-pressed",String(selectedId === lesson.id));
-      button.innerHTML = `<span class="grammar-lesson-number">${String(lessons.indexOf(lesson)+1).padStart(2,"0")}</span><span class="grammar-lesson-label"><strong>${escape(lesson.title)}</strong><small>${escape(lesson.meaning)} · ${label}</small></span><span class="grammar-status-dot ${status}" aria-hidden="true"></span>`;
-      button.addEventListener("click",()=>{selectedId = lesson.id;setScreen("library")});
-      ui.lessons.appendChild(button);
+    ui.lessons.replaceChildren();
+    const clean=value=>value.normalize("NFKC").toLowerCase().replace(/[〜~～]/g,"").trim();
+    const term=clean(query);
+    const matches=lessons.filter(lesson=>(group==="all" || lesson.group===group)
+      && clean([lesson.title,lesson.aliases,lesson.meaning,lesson.explanation].join(" ")).includes(term));
+    matches.forEach(lesson=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="grammar-lesson-button";button.dataset.lessonId=lesson.id;
+      button.innerHTML=`<span class="grammar-lesson-number">${String(lesson.routeNumber).padStart(2,"0")}</span><span class="grammar-lesson-label"><strong lang="ja">${escape(lesson.title)}</strong><small>${escape(lesson.meaning)}</small></span>`;
+      button.addEventListener("click",()=>openLesson(lesson));ui.lessons.appendChild(button);
     });
-    if(!matches.length) ui.lessons.innerHTML = '<p class="grammar-note">Темы не найдены. Попробуйте другое слово.</p>';
+    if(!matches.length)ui.lessons.innerHTML='<p class="grammar-note">Правило не найдено. Проверьте запрос или выберите «Все темы».</p>';
   }
   function renderLesson(){
-    const lesson = lessons.find(item=>item.id === selectedId);
-    if(!lesson){ui.detail.innerHTML = '<p class="grammar-note">Уроки не загрузились. Обновите страницу.</p>';return}
-    const p = progress[lesson.id],started=!!p?.startedAt,due = started && getDueLessonIds(progress).includes(lesson.id);
-    ui.detail.innerHTML = `<div class="grammar-detail-header"><div><h3>${escape(lesson.title)}</h3><p class="grammar-meaning">${escape(lesson.meaning)}</p></div><span class="grammar-level">${escape(lesson.level)}</span></div><p class="grammar-explanation">${escape(lesson.explanation)}</p><div class="grammar-form">${escape(lesson.form)}</div><div class="grammar-lesson-actions"><button class="grammar-secondary" id="grammarPracticeLesson" type="button">Закрепить · ${getExercises(lesson).length} заданий</button><button class="btn" id="grammarLearnLesson" type="button" ${started && !due ? "disabled" : ""}>${!started ? "Добавить к повторениям" : due ? "Повторить тему" : "Повтор пока не нужен"}</button></div><p class="grammar-note grammar-practice-note">Закрепление: выбор значения, выбор формы и ввод пропуска. Можно заниматься в любое время — расписание повторений не меняется.</p><h4 class="grammar-examples-title">Примеры в разных ситуациях · ${lesson.examples.length}</h4><div class="grammar-examples">${lesson.examples.map((example,index)=>`<div class="grammar-example"><div><strong lang="ja">${escape(example.jp)}</strong><small>${escape(example.ru)}</small></div><button class="grammar-speak" type="button" data-example="${index}" aria-label="Произнести пример ${index+1}">♪</button></div>`).join("")}</div><p class="grammar-schedule">${!started ? "Тема ещё не в расписании. Изучите примеры и добавьте её к повторениям, когда будете готовы." : `Ответов в повторениях: ${p.seen} · Без подсказок: ${p.correct} · Ошибок: ${p.lapses}<br>${due ? "Пора повторить" : `Следующий повтор через ${duration(p.nextReviewAt-Date.now())}`}`}<br>Закреплено заданий: ${p?.drillSolved?.length || 0}/${getExercises(lesson).length}. <a class="grammar-source" href="${escape(lesson.sourceUrl)}" target="_blank" rel="noopener noreferrer">Подробнее на Bunpro ↗</a></p>`;
-    const plan=getPracticePlan(lesson.id),earlierRules=[...new Set((lesson.combinationQuestions || []).flatMap(q=>q.slots.map(slot=>slot.lessonId)))].filter(id=>id!==lesson.id);
-    ui.detail.querySelector(".grammar-level").textContent=`Урок ${lesson.routeNumber} · N5`;
-    ui.detail.querySelector(".grammar-schedule").insertAdjacentHTML("beforebegin",`<section class="grammar-answer-statistics" aria-label="Статистика ответов по теме"><h4>Как получается эта тема</h4>${renderAnswerStats(p)}<p class="grammar-note">Все попытки в уроках и повторениях, включая повторные ответы после ошибки. Зелёный — самостоятельно, красный — ошибка, золотой — с подсказкой. Прохождение урока не означает отсутствие ошибок.</p></section>`);
-    if(isLessonCompleted(lesson.id)) ui.detail.querySelector(".grammar-level").insertAdjacentHTML("afterend",'<span class="grammar-completed-badge">✓ Урок пройден</span>');
-    ui.detail.querySelector("#grammarPracticeLesson").textContent=`Заниматься · ${plan.queue.length} заданий`;
-    ui.detail.querySelector("#grammarPracticeLesson").className="btn";
-    ui.detail.querySelector("#grammarLearnLesson").className="grammar-secondary";
-    ui.detail.querySelector(".grammar-lesson-actions").insertAdjacentHTML("beforebegin",`<section class="grammar-cumulative" aria-label="Накопительный урок"><h4>Новое правило + знакомые конструкции</h4><p>${plan.newCount} заданий по теме${plan.combinationCount ? ` · ${plan.combinationCount} на сочетание правил` : ""}${plan.recallCount ? ` · ${plan.recallCount} на ранее изученное` : ""}.</p>${earlierRules.length ? `<p>Соединяем с: ${earlierRules.map(id=>`<a href="#grammar/lesson/${id}" lang="ja">${escape(lessons.find(t=>t.id===id).title)}</a>`).join(" · ")}.</p>` : "<p>Первый шаг: учимся завершать вежливое утверждение. В следующем уроке добавим частицу темы は.</p>"}${plan.previousLessonIds.length ? `<p>Вспомним: ${plan.previousLessonIds.map(id=>escape(lessons.find(t=>t.id===id).title)).join(" · ")}. Сложные темы получают приоритет.</p>` : ""}</section>`);
+    const lesson=lessons.find(item=>item.id===selectedId);
+    if(!lesson){ui.detail.innerHTML='<p class="grammar-note">Уроки не загрузились. Обновите страницу.</p>';return}
+    const p=progress[lesson.id],started=!!p?.startedAt,due=started && getDueLessonIds(progress).includes(lesson.id);
+    const plan=getPracticePlan(lesson.id),c=lesson.change;
+    const examples=lesson.examples.map((example,index)=>`<div class="grammar-example"><div><strong lang="ja">${escape(example.jp)}</strong><small>${escape(example.ru)}</small></div><button class="grammar-speak" type="button" data-example="${index}" aria-label="Произнести пример ${index+1}">♪</button></div>`);
+    const earlierRules=[...new Set(lesson.combinationQuestions.flatMap(q=>q.slots.map(slot=>slot.lessonId)))].filter(id=>id!==lesson.id);
+    const title=id=>escape(lessons.find(t=>t.id===id).title);
+    ui.detail.innerHTML=`
+      <div class="grammar-detail-header"><div><h3 lang="ja">${escape(lesson.title)}</h3><p class="grammar-meaning">${escape(lesson.meaning)}</p></div>
+        <span class="grammar-level">Урок ${lesson.routeNumber} · N5</span>
+        ${isLessonCompleted(lesson.id) ? '<span class="grammar-completed-badge">✓ Урок пройден</span>' : ""}
+      </div>
+      <div class="grammar-change" role="group" aria-label="Как меняется фраза">
+        <div><strong lang="ja">${escape(c.stem)}${c.removed ? `<del>${escape(c.removed)}</del>` : ""}${escape(c.tail)}</strong><small>${escape(c.from)}</small></div>
+        <span class="grammar-arrow" aria-hidden="true">→</span>
+        <div><strong lang="ja">${escape(c.stem)}<ins>${escape(c.added)}</ins>${escape(c.tail)}</strong><small>${escape(c.to)}</small></div>
+        <p>${c.removed ? `Убираем <b lang="ja">${escape(c.removed)}</b> · ` : ""}Добавляем <b lang="ja">${escape(c.added)}</b></p>
+      </div>
+      <p class="grammar-explanation">${escape(lesson.explanation)}</p>
+      <div class="grammar-form">${escape(lesson.form)}</div>
+      ${lesson.nuance ? `<details class="grammar-fold"><summary>Нюансы: を или が? Как сказать «не хочу»?</summary><p class="grammar-explanation">${escape(lesson.nuance)}</p></details>` : ""}
+      <h4 class="grammar-examples-title">Примеры</h4>
+      <div class="grammar-examples">${examples.slice(0,2).join("")}</div>
+      <details class="grammar-fold"><summary>Ещё ${examples.length-2} примера с озвучкой</summary><div class="grammar-examples">${examples.slice(2).join("")}</div></details>
+      <div class="grammar-lesson-actions">
+        <button class="btn" id="grammarPracticeLesson" type="button">Заниматься · ${plan.queue.length} заданий</button>
+        <button class="grammar-secondary" id="grammarLearnLesson" type="button" ${started && !due ? "disabled" : ""}>${!started ? "Добавить к повторениям" : due ? "Повторить тему" : "Повтор пока не нужен"}</button>
+      </div>
+      <section class="grammar-cumulative" aria-label="Накопительный урок"><h4>Новое правило + знакомые конструкции</h4>
+        <p>${plan.newCount} заданий по теме${plan.combinationCount ? " · "+plan.combinationCount+" на сочетание правил" : ""}${plan.recallCount ? " · "+plan.recallCount+" на ранее изученное" : ""}.</p>
+        ${earlierRules.length ? `<p>Соединяем с: ${earlierRules.map(id=>`<a href="#grammar/lesson/${id}" lang="ja">${title(id)}</a>`).join(" · ")}.</p>` : "<p>В следующем уроке добавим частицу темы は.</p>"}
+        ${plan.previousLessonIds.length ? `<p>Вспомним: ${plan.previousLessonIds.map(title).join(" · ")}. Сложные темы получают приоритет.</p>` : ""}
+      </section>
+      ${getAnswerStats(p).total ? `<section class="grammar-answer-statistics" aria-label="Статистика ответов по теме"><h4>Как получается эта тема</h4>${renderAnswerStats(p)}<p class="grammar-note">Все попытки в уроках и повторениях, включая повторные ответы после ошибки. Зелёный — самостоятельно, красный — ошибка, золотой — с подсказкой. Прохождение урока не означает отсутствие ошибок.</p></section>` : ""}
+      <p class="grammar-schedule"><span class="grammar-timing">${!started ? "Практика не меняет расписание. Добавьте тему к повторениям, когда будете готовы." : due ? "Пора повторить" : "Следующий повтор через "+duration(p.nextReviewAt-Date.now())}</span>
+      <a class="grammar-source" href="${escape(lesson.sourceUrl)}" target="_blank" rel="noopener noreferrer">Подробнее на Bunpro ↗</a></p>`;
     ui.detail.querySelectorAll("[data-example]").forEach(button=>button.addEventListener("click",()=>host?.speak(lesson.examples[Number(button.dataset.example)].jp,true)));
     ui.detail.querySelector("#grammarLearnLesson").addEventListener("click",()=>{
       if(!started && !save({...progress,[lesson.id]:{...p,...emptyProgress()}})) return;
@@ -331,8 +401,8 @@
     }catch(_error){message("Не удалось озвучить предложение. Проверьте поддержку японской речи в браузере.",true)}
     finally{button?.removeAttribute("aria-busy")}
   }
-  function showLibrary(){
-    setScreen("library");
+  function backToLesson(){
+    setScreen("lesson");
   }
   function startReview(lessonId){
     stopAudio();clearTimeout(wakeTimer);
@@ -348,7 +418,9 @@
   function beginSession(queue,kind){
     stopAudio();clearTimeout(wakeTimer);currentScreen="practice";
     session = {kind,queue,current:null,locked:false,completed:0,correct:0,hintUsed:false,composing:false};
+    ui.hero.hidden=ui.review.hidden=ui.metrics.hidden=true;ui.mapTab.hidden=ui.lessonsTab.hidden=false;
     ui.map.hidden=true;ui.layout.hidden = true;ui.practice.hidden = false;nextQuestion();
+    if(active && ui.practice.getBoundingClientRect().top<0)ui.practice.scrollIntoView({block:"start"});
   }
   function nextQuestion(){
     stopAudio();if(!session) return;
@@ -360,17 +432,18 @@
     const meaning=question.type==="meaning",combine=question.type==="combine",fill=question.type==="fill" || combine;
     const options=(question.options || []).map((text,index)=>({text,index}));
     for(let index=options.length-1;index>0;index--){const other=Math.floor(Math.random()*(index+1));[options[index],options[other]]=[options[other],options[index]]}
-    const prompt=meaning ? question.prompt : combine ? "Заполните все пропуски, чтобы предложение соответствовало переводу." : "Заполните пропуск по переводу.";
+    const prompt=question.production ? "Составьте недостающую часть фразы целиком, в вежливой форме." : meaning ? question.prompt : combine ? "Заполните все пропуски, чтобы предложение соответствовало переводу." : "Заполните пропуск по переводу.";
     const controls=combine ? question.slots.map((slot,i)=>`<label class="grammar-slot-input">Пропуск ${i+1}<input ${i===0 ? 'id="grammarAnswer"' : ''} data-slot="${i}" type="text" placeholder="Ответ…" aria-label="Ответ для пропуска ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join("") : '<input id="grammarAnswer" type="text" placeholder="Ответ…" aria-label="Ответ на задание по грамматике" autocomplete="off" autocapitalize="off" spellcheck="false">';
     const answerZone=fill ? `<form class="grammar-answer-form ${combine ? "grammar-combination-form" : ""}">${controls}<button class="btn" type="submit">Проверить</button></form><p class="grammar-input-note">Можно вводить японскую запись или ромадзи.</p>`
       : `<div class="grammar-choice-list" role="group" aria-label="Варианты ответа">${options.map(option=>`<button type="button" class="grammar-choice" data-option-index="${option.index}">${escape(option.text)}</button>`).join("")}</div>`;
     const sentence=meaning ? escape(lesson.title) : combine ? question.slots.map((slot,i)=>escape(question.fragments[i])+(i===question.slots.length-1 ? `<span class="grammar-sentence-ending"><span class="grammar-blank" data-slot="${i}">${i+1}</span>${escape(question.fragments.at(-1))}</span>` : `<span class="grammar-blank" data-slot="${i}">${i+1}</span>`)).join("") : `${escape(question.before)}<span class="grammar-blank">…</span>${escape(question.after)}`;
-    const role=combine ? "Несколько пропусков" : "Практика в контексте";
-    ui.practice.innerHTML = `<div class="grammar-practice-head"><div><p class="grammar-eyebrow">${meaning ? "Значение правила" : combine ? "Соберите предложение" : fill ? "Введите пропуск" : "Выберите форму"}</p><h3>${session.kind==="practice" ? "Закрепление" : "Проверка памяти"} · N5</h3></div><span class="grammar-counter">Осталось ${session.queue.length+1}</span></div>${session.kind==="practice" ? `<p class="grammar-recall-label">${role}</p>` : ""}<p class="grammar-note">${escape(prompt)}</p><p class="grammar-sentence" lang="ja">${sentence}</p>${meaning ? "" : `<p class="grammar-translation">${escape(question.translation)}</p>`}${answerZone}<details class="grammar-hint"><summary>Подсказка и правило</summary><p>${escape(question.hint || lesson.meaning)}</p><p><strong>${escape(lesson.title)}</strong> · ${escape(lesson.explanation)}</p></details><div class="grammar-feedback" hidden role="status" aria-live="polite"></div><div class="grammar-next-row"><button class="grammar-secondary" type="button" id="grammarBackToLessons">К урокам</button><span class="grammar-note">${session.kind==="practice" ? "Свободная практика не меняет расписание." : "После ошибки тема вернётся в этой сессии."}</span></div>`;
+    const role=question.production ? "Своя фраза" : combine ? "Несколько пропусков" : "Практика в контексте";
+    ui.practice.innerHTML = `<div class="grammar-practice-head"><div><p class="grammar-eyebrow">${meaning ? "Значение правила" : question.production ? "Составьте фразу" : combine ? "Соберите предложение" : fill ? "Введите пропуск" : "Выберите форму"}</p><h3>${session.kind==="practice" ? "Закрепление" : "Проверка памяти"} · N5</h3></div><span class="grammar-counter">Осталось ${session.queue.length+1}</span></div>${session.kind==="practice" ? `<p class="grammar-recall-label">${role}</p>` : ""}<p class="grammar-note">${escape(prompt)}</p><p class="grammar-sentence" lang="ja">${sentence}</p>${meaning ? "" : `<p class="grammar-translation">${escape(question.translation)}</p>`}${answerZone}<details class="grammar-hint"><summary>Подсказка и правило</summary><p>${escape(question.hint || lesson.meaning)}</p><p><strong>${escape(lesson.title)}</strong> · ${escape(lesson.explanation)}</p></details><div class="grammar-feedback" hidden role="status" aria-live="polite"></div><div class="grammar-next-row"><button class="grammar-secondary" type="button" id="grammarBackToLessons">К теме</button><span class="grammar-note">${session.kind==="practice" ? "Свободная практика не меняет расписание." : "После ошибки тема вернётся в этой сессии."}</span></div>`;
     const input = ui.practice.querySelector("input");
+    if(question.production)ui.practice.querySelector(".grammar-translation").insertAdjacentHTML("afterend",`<p class="grammar-cue">${escape(question.cue)}</p>`);
     ui.practice.querySelector(".grammar-sentence").insertAdjacentHTML("afterend",`<div class="grammar-sentence-audio"><button id="grammarSpeakQuestion" class="grammar-secondary" type="button">♪ ${meaning ? "Произнести" : "Озвучить предложение"}</button>${meaning ? "" : '<span class="grammar-note" id="grammarAudioNote">До ответа пропуски не озвучиваются.</span>'}</div>`);
     ui.practice.querySelector("#grammarSpeakQuestion").addEventListener("click",()=>speakQuestion(lesson,question));
-    if(INSTRUCTIONS[lesson.id])ui.practice.querySelector(".grammar-hint").insertAdjacentHTML("beforeend",`<p>${escape(INSTRUCTIONS[lesson.id])}</p>`);
+    if(!question.production && INSTRUCTIONS[lesson.id])ui.practice.querySelector(".grammar-hint").insertAdjacentHTML("beforeend",`<p>${escape(INSTRUCTIONS[lesson.id])}</p>`);
     if(combine)ui.practice.querySelector("form").style.setProperty("--grammar-slots",question.slots.length);
     if(input){
     if(active) input.focus({preventScroll:true});
@@ -386,7 +459,7 @@
       if(active) ui.practice.querySelector(".grammar-choice").focus({preventScroll:true});
     }
     ui.practice.querySelector("details").addEventListener("toggle",event=>{if(session && event.target.open) session.hintUsed = true});
-    ui.practice.querySelector("#grammarBackToLessons").addEventListener("click",showLibrary);
+    ui.practice.querySelector("#grammarBackToLessons").addEventListener("click",backToLesson);
   }
   function checkAnswer(lesson,question,input,choiceIndex = null){
     if(!session || session.locked || session.composing) return;
@@ -426,14 +499,14 @@
     if(session?.kind==="practice"){
       const lesson=lessons.find(item=>item.id===selectedId),solved=progress[selectedId]?.drillSolved?.length || 0,nextLesson=lessons[lessons.indexOf(lesson)+1];
       ui.practice.innerHTML=`<div class="grammar-empty"><div class="grammar-hero-mark" aria-hidden="true">学</div><h3>Закрепление завершено</h3><p>${session.completed} ответов · ${session.correct} верно без подсказок.<br>По теме «${escape(lesson.title)}» закреплено ${solved}/${getExercises(lesson).length} заданий.${session.plan?.recallCount ? `<br>Также повторили: ${session.plan.previousLessonIds.map(id=>escape(lessons.find(t=>t.id===id).title)).join(" · ")}.` : ""}<br>Расписание повторений не изменилось.</p><div class="grammar-finish-actions"><button class="grammar-secondary" id="grammarFinishBack" type="button">К теме</button>${nextLesson ? `<button class="btn" id="grammarNextLesson" type="button">Урок ${nextLesson.routeNumber} · ${escape(nextLesson.title)} →</button>` : ""}</div></div>`;
-      ui.practice.querySelector("#grammarFinishBack").addEventListener("click",showLibrary);
-      ui.practice.querySelector("#grammarNextLesson")?.addEventListener("click",()=>{selectedId=nextLesson.id;setScreen("library")});return;
+      ui.practice.querySelector("#grammarFinishBack").addEventListener("click",backToLesson);
+      ui.practice.querySelector("#grammarNextLesson")?.addEventListener("click",()=>{openLesson(nextLesson)});return;
     }
     const due = getDueLessonIds(progress),future = Object.values(progress).filter(p=>p.nextReviewAt>Date.now()).map(p=>p.nextReviewAt);
     const next = future.length ? Math.min(...future) : null;
     const results = session?.completed ? `${session.completed} ответов · ${session.correct} верно без подсказок. ` : "";
-    ui.practice.innerHTML = `<div class="grammar-empty"><div class="grammar-hero-mark" aria-hidden="true">休</div><h3>${due.length ? "Доступны новые повторения" : "Все доступные повторения завершены"}</h3><p>${results}${due.length ? "Пора закрепить ещё несколько тем." : next ? `Приходите через ${duration(next-Date.now())}.` : "Выберите новую тему и изучите правило, чтобы начать."}</p><button class="btn" type="button">${due.length ? "Повторить сейчас" : "Выбрать урок"}</button></div>`;
-    ui.practice.querySelector("button").addEventListener("click",due.length ? ()=>startReview() : showLibrary);
+    ui.practice.innerHTML = `<div class="grammar-empty"><div class="grammar-hero-mark" aria-hidden="true">休</div><h3>${due.length ? "Доступны новые повторения" : "Все доступные повторения завершены"}</h3><p>${results}${due.length ? "Пора закрепить ещё несколько тем." : next ? `Приходите через ${duration(next-Date.now())}.` : "Выберите новую тему и изучите правило, чтобы начать."}</p><button class="btn" type="button">${due.length ? "Повторить сейчас" : "К теме"}</button></div>`;
+    ui.practice.querySelector("button").addEventListener("click",due.length ? ()=>startReview() : backToLesson);
     if(active && next && !due.length) wakeTimer = window.setTimeout(renderFinish,Math.max(1000,Math.min(30000,next-Date.now()+50)));
   }
   function onViewChange(value){
@@ -455,7 +528,7 @@
   }
   function init(api){
     host = api;const id = name=>document.getElementById(name);
-    ui = {metrics:id("grammarMetrics"),review:id("grammarReview"),lessons:id("grammarLessons"),detail:id("grammarLessonDetail"),
+    ui = {hero:id("grammarHero"),library:id("grammarLibrary"),resume:id("grammarContinue"),hint:id("grammarRouteHint"),metrics:id("grammarMetrics"),review:id("grammarReview"),lessons:id("grammarLessons"),detail:id("grammarLessonDetail"),
       layout:id("grammarLayout"),practice:id("grammarPractice"),message:id("grammarMessage"),groups:id("grammarGroups"),search:id("grammarSearch"),
       map:id("grammarMap"),mapFilters:id("grammarMapFilters"),mapLanes:id("grammarMapLanes"),mapTab:id("grammarMapTab"),lessonsTab:id("grammarLessonsTab")};
     load();
@@ -467,9 +540,12 @@
     });
     ui.search.addEventListener("input",()=>{query = ui.search.value.trim().toLowerCase();renderLibrary()});
     ui.mapTab.addEventListener("click",()=>setScreen("map"));
-    ui.lessonsTab.addEventListener("click",()=>setScreen("library"));
+    const findRule=()=>{setScreen("library");ui.search.focus({preventScroll:true})};
+    ui.lessonsTab.addEventListener("click",findRule);
+    id("grammarFind").addEventListener("click",findRule);
+    ui.resume.addEventListener("click",()=>openLesson(nextInRoute()));
     ui.review.addEventListener("click",()=>startReview());
-    id("grammarExport").addEventListener("click",()=>{host.exportProgress();message("Резервная копия каны и грамматики сохранена.")});
+    id("grammarExport").addEventListener("click",()=>{host.exportProgress();message("Резервная копия прогресса сохранена.")});
     id("grammarImport").addEventListener("click",()=>host.importProgress());
     id("grammarReset").addEventListener("click",()=>{if(window.confirm("Сбросить только прогресс грамматики? Прогресс каны останется.")) reset()});
     const route=()=>{if(window.location.hash.startsWith("#grammar")){applyRoute();host?.openGrammar()}};
