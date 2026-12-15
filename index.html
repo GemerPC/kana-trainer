@@ -370,7 +370,9 @@
   .study-rest h2{margin:0 0 7px;font:700 20px var(--serif);color:var(--ink)}
   .study-rest-time{margin:0;font:700 18px var(--sans);color:var(--moss)}
   .study-rest-note{margin:7px 0 15px;font-size:12px;line-height:1.5;color:var(--ink-soft)}
-  .study-rest .btn{padding:10px 17px;font-size:12px}
+  .study-rest-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+  .study-rest .btn{padding:10px 17px;font-size:12px;min-height:44px}
+  @media(max-width:540px){.study-rest .btn{width:100%}}
 
   /* ============ ВВОД: РОМАДЗИ ============ */
   .answer-zone{
@@ -864,6 +866,7 @@
     color:var(--ink);font:500 13px var(--sans);min-height:44px;padding:8px 15px;cursor:pointer}
   .trainer-tools button[aria-expanded=true],#reviewDue{background:var(--ink);color:var(--paper);border-color:var(--ink)}
   .trainer-tools button:hover{border-color:var(--ink)}
+  #leaveRound.is-due{background:var(--moss);border-color:var(--moss);color:var(--paper)}
   #progressToggle,#closeSettings{margin-left:auto}
   #progressTools p,.audio-notice{margin:12px 0 0;font-size:13px;color:var(--ink-soft)}
   .audio-notice{text-align:center;padding:0 14px;margin:0 0 10px}
@@ -1036,7 +1039,7 @@
   </main>
 
   <div class="trainer-tools">
-    <button id="leaveRound" hidden type="button">К обычной тренировке</button>
+    <button id="leaveRound" hidden type="button" aria-live="polite">К обычной тренировке</button>
     <button type="button" aria-controls="knowledgeMap" aria-expanded="false" id="mapToggle">Карта знаний<span id="mapCount" aria-hidden="true"></span></button>
     <button type="button" aria-controls="trainingSettings" aria-expanded="false" id="settingsToggle" hidden>Настройки тренировки</button>
     <button type="button" aria-controls="progressTools" aria-expanded="false" id="progressToggle">Прогресс</button>
@@ -1300,6 +1303,7 @@
     <p>Кнопка с луной или солнцем переключает дневное и ночное оформление всего тренажёра. Выбранная тема сохраняется в этом браузере.</p>
     <p>Серия (печать в правом верхнем углу) — это число подряд правильных ответов. Она сбрасывается при любой ошибке, но не влияет на сохранённый прогресс по карточкам.</p>
     <p>В обычной тренировке карточки меняются автоматически. Варианты можно выбирать клавишами 1–4, а ввод проверять клавишей Enter. На паузе кнопка «Проверить сейчас» проверяет, пора ли повторить знаки из текущего набора.</p>
+    <p>«Тренироваться без расписания» позволяет потренироваться на уже изученных знаках. Ошибки вернутся только в этой практике. Ответы не изменят расписание, серию и историю. Когда наступит срок повторения, нажмите «К расписанию».</p>
     <p>«На слух»: прослушайте звук и выберите знак. Нужен японский голос браузера. «Похожие знаки» — короткий раунд с двумя чтениями на выбор. В нём приоритет у пар, которые вы путали в последних ответах.</p>
     <p>На верных ответах скорость меняет расчётный интервал не более чем на 15%. Для ввода даётся больше времени. После паузы, подсказки или повторного прослушивания скорость не учитывается. Отключить это можно в настройках. Ошибка возвращает знак в очередь независимо от скорости.</p>
     <p>Карта знаний начинается серой. Ошибки уводят знак к красному, а верные ответы — к зелёному. Нажмите на любой знак карты или на кнопку ♪ в карточке, чтобы услышать японское произношение. Наведение на блоки статистики временно подсвечивает соответствующие знаки.</p>
@@ -1555,7 +1559,16 @@ const MAX_DUE_BOOST = 6;   // потолок временного буста, ч
    3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
 ====================================================================== */
 
+function newSession(){
+  return {
+    sessionSeen:0, sessionCorrect:0, sessionSeenMap:{}, sessionMistakes:{},
+    recentHistory:[], dueReturns:{}, _pendingReturns:[]
+  };
+}
+
 const state = {
+  session: newSession(),
+  freePractice: null,
   screen: "question",
   round: null,                // временное ограничение очереди, не отдельное расписание
   deckFilter: "hiragana",     // hiragana | katakana | both
@@ -1568,18 +1581,17 @@ const state = {
   motionEnabled: true,
   theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   pool: [],                   // активный список карточек (объекты из ALL_CARDS_SOURCE)
-  dueReturns: {},              // id -> sessionSeen-момент, когда карточка "созрела" для возврата после ошибки
-  recentHistory: [],           // последние RECENCY_WINDOW показанных id, для анти-повтора
   current: null,              // текущая карточка (объект)
   currentMode: "type",        // фактический режим этого конкретного вопроса (для mixed)
   streak: 0,
-  sessionSeen: 0,
-  sessionCorrect: 0,
-  sessionMistakes: {},        // id -> { card, wrongCount, attempts }
   awaitingNext: false,        // true, пока показан фидбек и ждём следующий вопрос
   resting: false,             // true, когда доступные сейчас повторения закончились
-  sessionSeenMap: {},         // id -> сколько раз карточка показана В ЭТОЙ сессии (не путать с p.seenTotal)
 };
+
+// Счётчики и возвраты свободной практики исчезают при выходе из неё.
+function activeSession(){
+  return state.freePractice ?? state.session;
+}
 
 let feedbackSequenceId = 0;
 let audioContext = null;
@@ -1681,6 +1693,7 @@ const RECENCY_WINDOW = 4;     // сколько последних показо�
 const RECENCY_PENALTY = 0.05; // множитель веса для карточки, показанной недавно
 
 function rawWeight(card){
+  const session = activeSession();
   const p = getCardProgress(card.id);
   const now = Date.now();
   const retention = getRetrievability(p, now);
@@ -1701,10 +1714,10 @@ function rawWeight(card){
   weight += Math.min(p.lapses, 5) * 0.55;
   weight += Math.min(p.dueBoost, MAX_DUE_BOOST);
 
-  const seenInSession = state.sessionSeenMap[card.id] || 0;
+  const seenInSession = session.sessionSeenMap[card.id] || 0;
   if(seenInSession === 0 && (!p.seenTotal || isMemoryDue(p, now))) weight += 1.5;
 
-  if(state.dueReturns[card.id] !== undefined) weight += 10;
+  if(session.dueReturns[card.id] !== undefined) weight += 10;
 
   return Math.max(weight, 0.05);
 }
@@ -1712,8 +1725,9 @@ function rawWeight(card){
 // итоговый вес: сырой вес сжимается через sqrt (сокращает разрыв трудных/обычных карточек),
 // затем применяется анти-повтор для карточек из недавней истории показов.
 function cardWeight(card){
+  const session = activeSession();
   let weight = Math.sqrt(rawWeight(card));
-  const recentIndex = state.recentHistory.indexOf(card.id);
+  const recentIndex = session.recentHistory.indexOf(card.id);
   if(recentIndex !== -1){
     weight *= RECENCY_PENALTY;
   }
@@ -1733,19 +1747,21 @@ function weightedPick(cards, excludeId){
 }
 
 function pickNextCard(){
+  const session = activeSession();
   tickPendingReturns();
   const pool = trainingCards();
   const prevId = state.current ? state.current.id : null;
   const now = Date.now();
 
   // Созревшие возвраты после ошибки идут раньше новых и обычных повторений.
-  const retryCards = pool.filter(card => state.dueReturns[card.id] !== undefined);
+  const retryCards = pool.filter(card => session.dueReturns[card.id] !== undefined);
   if(retryCards.length) return weightedPick(retryCards, prevId);
 
-  const pendingRetryIds = new Set((state._pendingReturns || []).map(item => item.id));
+  const pendingRetryIds = new Set(session._pendingReturns.map(item => item.id));
   const scheduled = pool.filter(card => {
     if(pendingRetryIds.has(card.id)) return false;
-    if(state.round) return !state.sessionSeenMap[card.id];
+    if(state.freePractice) return getCardProgress(card.id).seenTotal > 0;
+    if(state.round) return !session.sessionSeenMap[card.id];
     const p = getCardProgress(card.id);
     return !p.seenTotal || isMemoryDue(p, now) || p.lastResult === "wrong";
   });
@@ -1759,55 +1775,56 @@ function pickNextCard(){
 
 // После ошибки знак возвращается через 2-4 других ответа.
 function scheduleReturn(cardId){
+  const session = activeSession();
   const delay = 2 + Math.floor(Math.random() * 3); // 2..4
-  state._pendingReturns = state._pendingReturns || [];
   // если возврат для этой карточки уже запланирован — не плодим дубли, просто оставляем самый ранний
-  const existing = state._pendingReturns.find(pr => pr.id === cardId);
+  const existing = session._pendingReturns.find(pr => pr.id === cardId);
   if(existing){
-    existing.after = Math.min(existing.after, state.sessionSeen + delay);
+    existing.after = Math.min(existing.after, session.sessionSeen + delay);
   } else {
-    state._pendingReturns.push({ id: cardId, after: state.sessionSeen + delay });
+    session._pendingReturns.push({ id: cardId, after: session.sessionSeen + delay });
   }
 }
 
 function clearSessionReturn(cardId){
-  delete state.dueReturns[cardId];
-  if(state._pendingReturns){
-    state._pendingReturns = state._pendingReturns.filter(item => item.id !== cardId);
-  }
+  const session = activeSession();
+  delete session.dueReturns[cardId];
+  session._pendingReturns = session._pendingReturns.filter(item => item.id !== cardId);
 }
 
 function releaseEarliestPendingReturn(pool){
-  if(!state._pendingReturns || !state._pendingReturns.length) return null;
+  const session = activeSession();
+  if(!session._pendingReturns.length) return null;
   const poolIds = new Set(pool.map(card => card.id));
-  const candidates = state._pendingReturns.filter(item => poolIds.has(item.id));
+  const candidates = session._pendingReturns.filter(item => poolIds.has(item.id));
   if(!candidates.length) return null;
 
   const others = candidates.filter(item => item.id !== state.current?.id);
   const earliest = (others.length ? others : candidates).reduce((best,item) => item.after < best.after ? item : best);
-  state._pendingReturns = state._pendingReturns.filter(item => item !== earliest);
-  state.dueReturns[earliest.id] = state.sessionSeen;
+  session._pendingReturns = session._pendingReturns.filter(item => item !== earliest);
+  session.dueReturns[earliest.id] = session.sessionSeen;
   return pool.find(card => card.id === earliest.id) || null;
 }
 
 // переносит "созревшие" таймеры из _pendingReturns в dueReturns (карта id -> момент созревания)
 function tickPendingReturns(){
-  if(!state._pendingReturns) return;
+  const session = activeSession();
   const ready = [];
-  state._pendingReturns = state._pendingReturns.filter(pr => {
-    if(state.sessionSeen >= pr.after){ ready.push(pr); return false; }
+  session._pendingReturns = session._pendingReturns.filter(pr => {
+    if(session.sessionSeen >= pr.after){ ready.push(pr); return false; }
     return true;
   });
   ready.forEach(pr => {
-    state.dueReturns[pr.id] = state.sessionSeen; // запоминаем, когда карточка созрела
+    session.dueReturns[pr.id] = session.sessionSeen; // запоминаем, когда карточка созрела
   });
 }
 
 // запоминает карточку в recency-окне (анти-повтор), вызывается при каждом показе
 function pushRecentHistory(cardId){
-  state.recentHistory.push(cardId);
-  while(state.recentHistory.length > RECENCY_WINDOW){
-    state.recentHistory.shift();
+  const session = activeSession();
+  session.recentHistory.push(cardId);
+  while(session.recentHistory.length > RECENCY_WINDOW){
+    session.recentHistory.shift();
   }
 }
 
@@ -1849,7 +1866,7 @@ function recordStudyActivity(isCorrect, isNewCard){
 const TRACE_LIMIT = 30;
 let recallStart = null;
 function beginRecall(){
-  recallStart = !document.hidden && activeView === "trainer" && !state.awaitingNext &&
+  recallStart = !state.freePractice && !document.hidden && activeView === "trainer" && !state.awaitingNext &&
     state.useSpeed && el.helpModal.style.display !== "flex" ? performance.now() : null;
 }
 function ignoreSpeed(){recallStart = null}
@@ -1874,6 +1891,20 @@ function speedFactor(ms,mode){
     : ratio>1.25 ? 1-Math.min(.15,(ratio-1.25)*.15) : 1;
 }
 function applyAnswer(card, isCorrect, response){
+  const session = activeSession();
+  session.sessionSeen++;
+  if(isCorrect){
+    clearSessionReturn(card.id);
+    session.sessionCorrect++;
+  } else {
+    scheduleReturn(card.id);
+    session.sessionMistakes[card.id] = true;
+  }
+  tickPendingReturns();
+
+  // Не записываем даже скорость и точность: они влияют на будущие интервалы.
+  if(state.freePractice) return;
+
   const ms = measureRecall();
   const mode = state.round?.pairs ? "pair" : state.currentMode;
   let speedChange = 0;
@@ -1884,10 +1915,8 @@ function applyAnswer(card, isCorrect, response){
   const previousRetention = getRetrievability(p, now);
   const previousInterval = getScheduledIntervalMs(p);
   p.seenTotal++;
-  state.sessionSeen++;
 
   if(isCorrect){
-    clearSessionReturn(card.id);
     p.correctTotal++;
     p.lastResult = "correct";
     p.dueBoost = Math.floor(p.dueBoost / 2);
@@ -1918,7 +1947,6 @@ function applyAnswer(card, isCorrect, response){
     p.nextReviewAt = now + nextInterval;
     p.stage = memoryStageFromInterval(nextInterval);
     state.streak++;
-    state.sessionCorrect++;
   } else {
     p.lapses++;
     p.lastResult = "wrong";
@@ -1928,14 +1956,7 @@ function applyAnswer(card, isCorrect, response){
     p.nextReviewAt = now + LAPSE_INTERVAL_MS;
     p.stage = 0;
     state.streak = 0;
-    scheduleReturn(card.id);
-
-    if(!state.sessionMistakes[card.id]){
-      state.sessionMistakes[card.id] = { card, wrongCount:0, attempts:0 };
-    }
-    state.sessionMistakes[card.id].wrongCount++;
   }
-  if(state.sessionMistakes[card.id]) state.sessionMistakes[card.id].attempts++;
 
   // Не сохраняем произвольный текст из поля ввода. Храним только короткое чтение.
   const attempt = {at:now, correct:isCorrect, interval:Math.round(p.nextReviewAt-now),mode};
@@ -1946,7 +1967,6 @@ function applyAnswer(card, isCorrect, response){
   updatePairHint();
   recordStudyActivity(isCorrect, previousSeen === 0);
   saveProgress(progress);
-  tickPendingReturns();
 }
 
 /* ======================================================================
@@ -2062,11 +2082,12 @@ function updateStatsPanel(){
   el.mapCount.textContent = total;
   el.mapScope.textContent = `${deckName} · ${mode} · ${total} ${pluralRu(total,"знак","знака","знаков")} · Новых: ${unseen}`;
   const count = dueCards().length;
-  el.reviewDue.hidden = !count || !!state.round || state.screen !== "question";
+  el.reviewDue.hidden = !count || !!state.round || !!state.freePractice || state.screen !== "question";
   el.reviewDue.textContent = `Повторить ${count} ${pluralRu(count,"знак","знака","знаков")}`;
 
-  if(state.sessionSeen > 0){
-    const pct = Math.round((state.sessionCorrect / state.sessionSeen) * 100);
+  const session = activeSession();
+  if(session.sessionSeen > 0){
+    const pct = Math.round((session.sessionCorrect / session.sessionSeen) * 100);
     el.statAccuracy.textContent = pct + "%";
   } else {
     el.statAccuracy.textContent = "—";
@@ -2203,12 +2224,16 @@ function renderRestState(){
     <div class="study-rest">
       <h2>Отличная работа!</h2>
       <p class="study-rest-time" id="restTime" role="timer">Рассчитываем следующее повторение…</p>
-      <p class="study-rest-note">Когда срок наступит, тренировка продолжится автоматически.</p>
-      <button class="btn secondary" id="checkReviewsNow" type="button">Проверить сейчас</button>
+      <p class="study-rest-note">Можно подождать или продолжить без изменения расписания и статистики.</p>
+      <div class="study-rest-actions">
+        <button class="btn" id="startFreePractice" type="button">Тренироваться без расписания</button>
+        <button class="btn secondary" id="checkReviewsNow" type="button">Проверить сейчас</button>
+      </div>
     </div>
   `;
   el.inkFill.style.width = "100%";
   document.getElementById("checkReviewsNow").addEventListener("click", () => updateRestCountdown(true));
+  document.getElementById("startFreePractice").addEventListener("click", startFreePractice);
   updateStatsPanel();
   renderHeatmap();
   updateRestCountdown();
@@ -3043,9 +3068,10 @@ function switchAppView(viewName){
     if(viewName === "grammar") window.KanaGrammar?.onViewChange(true);
     if(viewName === "vocabulary") window.KanaVocabulary?.onViewChange(true);
     if(viewName === "trainer"){
-      if(state.screen === "question" && !state.round) startQuestion();
+      if(state.screen === "question" && !state.round && (!state.freePractice || state.awaitingNext)) startQuestion();
       else {
         updateStatsPanel();
+        if(state.freePractice) updatePracticeReturn();
         if(isListeningQuestion()) prepareListening();
       }
     }
@@ -3319,8 +3345,12 @@ function showScreen(screen){
   state.screen = screen;
   el.cardWrap.dataset.screen = screen;
   el.roundResult.hidden = screen !== "result";
-  el.leaveRound.hidden = !(screen === "question" && state.round);
-  el.settingsToggle.hidden = screen !== "question" || !!state.round;
+  el.leaveRound.hidden = !(screen === "question" && (state.round || state.freePractice));
+  el.settingsToggle.hidden = screen !== "question" || !!state.round || !!state.freePractice;
+  if(!state.freePractice){
+    el.leaveRound.classList.remove("is-due");
+    el.leaveRound.textContent = "К обычной тренировке";
+  }
   el.audioNotice.textContent = "";
   el.cardWrap.classList.remove("is-resting");
   el.speakBtn.disabled = false;
@@ -3346,6 +3376,27 @@ function focusCard(){
   el.cardWrap.scrollIntoView({block:"nearest"});
 }
 
+function startFreePractice(){
+  if(!state.resting || activeView !== "trainer") return;
+  openPanel(null);
+  state.freePractice = newSession();
+  startQuestion();
+  focusCard();
+}
+
+function updatePracticeReturn(){
+  if(!state.freePractice || activeView !== "trainer") return;
+  clearTimeout(reviewWakeTimer);
+  const next = getNextReviewAt();
+  const remaining = next === null ? Infinity : next - Date.now();
+  const ready = remaining <= 0;
+  el.leaveRound.classList.toggle("is-due",ready);
+  el.leaveRound.textContent = ready ? "К расписанию · пора повторить" : "К расписанию";
+  if(!ready && next !== null){
+    reviewWakeTimer = window.setTimeout(updatePracticeReturn,Math.min(2147483647,Math.ceil(remaining)));
+  }
+}
+
 function startRegular(){
   openPanel(null);
   resetSessionState();
@@ -3367,8 +3418,8 @@ function startRound(cards, pairs=null){
 
 function finishRound(){
   const {cards,pairs} = state.round;
-  const difficult = cards.filter(c => state.sessionMistakes[c.id]);
-  const easy = cards.filter(c => !state.sessionMistakes[c.id]);
+  const difficult = cards.filter(c => state.session.sessionMistakes[c.id]);
+  const easy = cards.filter(c => !state.session.sessionMistakes[c.id]);
   const readings = list => list.map(c => `<span><b lang="ja">${c.kana}</b> ${c.romaji[0]}</span>`).join(" ");
   state.current = null;
   state.awaitingNext = false;
@@ -3395,7 +3446,14 @@ document.getElementById("pairStart").onclick = () => {
   const pairs = choosePairs();
   if(pairs.length) startRound(pairs.flatMap(({a,b})=>[a,b]),pairs);
 };
-el.leaveRound.onclick = startRegular;
+el.leaveRound.onclick = () => {
+  if(!state.freePractice) return startRegular();
+  state.freePractice = null;
+  lastStudyInteractionAt = Date.now();
+  openPanel(null);
+  startQuestion();
+  focusCard();
+};
 el.reviewDue.onclick = () => {
   const due = dueCards();
   if(due.length) startRound(due);
@@ -3449,16 +3507,22 @@ function startQuestion(){
   state.awaitingNext = false;
   el.speakBtn.disabled = false;
 
-  delete state.dueReturns[card.id];   // карточка показана — снимаем бонус "созрела для возврата"
-  state.sessionSeenMap[card.id] = (state.sessionSeenMap[card.id] || 0) + 1;
+  const session = activeSession();
+  delete session.dueReturns[card.id];
+  session.sessionSeenMap[card.id] = (session.sessionSeenMap[card.id] || 0) + 1;
   pushRecentHistory(card.id);
 
   const p = getCardProgress(card.id);
 
-  el.cardDeckTag.textContent = state.round?.pairs ? "Похожие знаки" : deckLabel(card.deck);
-  el.cardQueueInfo.textContent = state.round
-    ? `Верно: ${state.sessionCorrect} из ${state.round.cards.length}`
-    : "Показ #" + (state.sessionSeen + 1);
+  el.cardDeckTag.textContent = state.freePractice ? "Свободная практика" : state.round?.pairs ? "Похожие знаки" : deckLabel(card.deck);
+  if(state.freePractice){
+    updatePracticeReturn();
+    el.cardQueueInfo.textContent = session.sessionSeen ? `Верно: ${session.sessionCorrect} из ${session.sessionSeen}` : "Без записи";
+  } else {
+    el.cardQueueInfo.textContent = state.round
+      ? `Верно: ${session.sessionCorrect} из ${state.round.cards.length}`
+      : "Показ #" + (session.sessionSeen + 1);
+  }
   renderStageTrack(p.stage);
 
   // анимация смены символа
@@ -3472,7 +3536,7 @@ function startQuestion(){
   el.feedbackStrip.textContent = state.currentMode === "choice"
     ? "Выберите чтение знака"
     : "Введите чтение. Ромадзи — запись латиницей.";
-  el.inkFill.style.width = Math.min(100, (state.sessionSeen % 20) * 5) + "%";
+  el.inkFill.style.width = Math.min(100, (session.sessionSeen % 20) * 5) + "%";
 
   if(state.currentMode === "listen"){
     renderChoiceInput(card);
@@ -3538,25 +3602,32 @@ function renderTypeInput(card){
   });
 }
 
+function renderKanaAnswer(card, ok, response){
+  applyAnswer(card,ok,response);
+  const p = getCardProgress(card.id);
+  if(state.freePractice){
+    const session = state.freePractice;
+    el.cardQueueInfo.textContent = `Верно: ${session.sessionCorrect} из ${session.sessionSeen}`;
+    el.feedbackStrip.innerHTML = `<span class="${ok ? "ok" : "bad"}">${ok ? "Верно!" : "Ошибка."} ${card.kana} — ${escapeHtml(card.romaji[0])}${ok ? "" : " · повторим в этой практике"}</span>`;
+  } else if(ok){
+    const nextIn = formatMemoryDuration(p.nextReviewAt - Date.now());
+    el.feedbackStrip.innerHTML = `<span class="ok">верно — ${escapeHtml(card.romaji[0])} · повтор через ${nextIn}</span>`;
+  } else {
+    el.feedbackStrip.innerHTML = `<span class="bad">правильный ответ: ${escapeHtml(card.romaji[0])} · повторим ещё в этой сессии</span>`;
+  }
+  renderStageTrack(p.stage);
+  updateStreakBadge();
+  updateStatsPanel();
+  renderHeatmap();
+}
+
 function handleTypeResult(card, ok, inputEl){
   state.awaitingNext = true;
   inputEl.disabled = true;
   inputEl.classList.add(ok ? "right" : "wrong");
   el.glyph.classList.add(ok ? "flash-correct" : "flash-wrong");
 
-  applyAnswer(card, ok, inputEl.value.trim().toLowerCase());
-  const updatedProgress = getCardProgress(card.id);
-  if(ok){
-    const nextIn = formatMemoryDuration(updatedProgress.nextReviewAt - Date.now());
-    el.feedbackStrip.innerHTML = `<span class="ok">верно — ${escapeHtml(card.romaji[0])} · повтор через ${nextIn}</span>`;
-  } else {
-    el.feedbackStrip.innerHTML = `<span class="bad">правильный ответ: ${escapeHtml(card.romaji[0])} · повторим ещё в этой сессии</span>`;
-  }
-  renderStageTrack(updatedProgress.stage);
-  updateStreakBadge();
-  updateStatsPanel();
-  renderHeatmap();
-
+  renderKanaAnswer(card, ok, inputEl.value.trim().toLowerCase());
   if(state.round) return showRoundFeedback(card,ok);
   // Показываем, что следующая карточка появится автоматически после звука и речи.
   const form = document.getElementById("romajiForm");
@@ -3692,19 +3763,7 @@ function handleChoiceResult(card, chosen, btnEl, grid){
   });
 
   el.glyph.classList.add(ok ? "flash-correct" : "flash-wrong");
-  applyAnswer(card, ok, chosen.romaji[0]);
-  const updatedProgress = getCardProgress(card.id);
-  if(ok){
-    const nextIn = formatMemoryDuration(updatedProgress.nextReviewAt - Date.now());
-    el.feedbackStrip.innerHTML = `<span class="ok">верно — ${escapeHtml(card.romaji[0])} · повтор через ${nextIn}</span>`;
-  } else {
-    el.feedbackStrip.innerHTML = `<span class="bad">верный ответ — ${escapeHtml(card.romaji[0])} · повторим ещё в этой сессии</span>`;
-  }
-  renderStageTrack(updatedProgress.stage);
-  updateStreakBadge();
-  updateStatsPanel();
-  renderHeatmap();
-
+  renderKanaAnswer(card, ok, chosen.romaji[0]);
   if(state.round) return showRoundFeedback(card,ok);
   const transitionNote = document.createElement("div");
   transitionNote.className = "transition-note";
@@ -3716,7 +3775,7 @@ function handleChoiceResult(card, chosen, btnEl, grid){
 
 function showRoundFeedback(card,ok){
   el.feedbackStrip.innerHTML = `<span class="${ok ? "ok" : "bad"}">${ok ? "Верно!" : "Ошибка."} ${card.kana} — ${card.romaji.join(" / ")}${ok ? "" : ". Попробуем ещё раз."}</span>`;
-  el.cardQueueInfo.textContent = `Верно: ${state.sessionCorrect} из ${state.round.cards.length}`;
+  el.cardQueueInfo.textContent = `Верно: ${state.session.sessionCorrect} из ${state.round.cards.length}`;
   el.answerZone.innerHTML = '<button class="btn" type="button" id="roundNext">Дальше</button>';
   const partner = pairedWith(card);
   if(partner) el.answerZone.insertAdjacentHTML("afterbegin",`<div class="pair-contrast"><span><b lang="ja">${card.kana}</b> · ${card.romaji[0]}</span><span><b lang="ja">${partner.kana}</b> · ${partner.romaji[0]}</span></div>`);
@@ -4035,14 +4094,14 @@ function validateProgressBackup(data){
 }
 
 function resetSessionState(){
+  state.freePractice = null;
   state.round = null;
   state.screen = "question";
   state.current = null;
   state.awaitingNext = false;
   lastStudyInteractionAt = Date.now();
-  state.streak = 0;state.sessionSeen = 0;state.sessionCorrect = 0;
-  state.sessionMistakes = {};state._pendingReturns = [];state.dueReturns = {};
-  state.sessionSeenMap = {};state.recentHistory = [];
+  state.streak = 0;
+  state.session = newSession();
   inspectedCardId = null;chartSelection = null;
 }
 
@@ -4133,12 +4192,14 @@ document.addEventListener("visibilitychange", () => {
   ignoreSpeed();
   if(document.hidden && isListeningQuestion()) cancelSpeech();
   if(!document.hidden && state.resting) updateRestCountdown();
+  if(!document.hidden && state.freePractice) updatePracticeReturn();
   if(!document.hidden && activeView === "trainer") updateStatsPanel();
   if(!document.hidden) refreshMemoryMap();
 });
 window.addEventListener("blur",ignoreSpeed);
 window.addEventListener("focus", () => {
   if(state.resting) updateRestCountdown();
+  if(state.freePractice) updatePracticeReturn();
   if(activeView === "trainer") updateStatsPanel();
 });
 
