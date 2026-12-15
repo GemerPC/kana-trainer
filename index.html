@@ -857,12 +857,8 @@
   }
   @media (max-width:380px){.kana-heatmap{grid-template-columns:repeat(7,1fr)}}
   #trainerView [hidden], .transfer-status:empty, .audio-notice:empty,
-  .card-wrap[data-screen="welcome"] > :not(.summary),
   .card-wrap[data-screen="result"] > :not(.summary){display:none}
-  .first-row{font:500 clamp(38px,7vw,72px)/1.4 var(--serif);letter-spacing:.11em;margin:0 0 18px}
-  .first-row span,#btnReset{color:var(--seal)}
-  #welcome .btn{min-width:230px}
-  #welcome .ghost{font-size:13px;font-weight:500;margin-top:3px}
+  #btnReset{color:var(--seal)}
   .trainer-tools{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;scroll-margin-top:12px}
   .trainer-tools button{border:1px solid var(--line);border-radius:12px;background:var(--surface);
     color:var(--ink);font:500 13px var(--sans);min-height:44px;padding:8px 15px;cursor:pointer}
@@ -874,11 +870,7 @@
   .card-wrap{scroll-margin:10px}
   .card-top{gap:7px;flex-wrap:wrap}
   #reviewDue{letter-spacing:normal;text-transform:none;min-height:40px}
-  [data-screen=sample] .feedback-strip{font-size:18px;margin:12px 0 20px}
-  [data-screen=sample] .feedback-strip b{font:600 26px var(--mono);color:var(--seal)}
-  [data-screen=sample] .speak-btn{position:static;border-radius:12px;width:auto;padding:0 18px;font:600 14px var(--sans)}
-  [data-screen=sample] .glyph-zone{flex-direction:column;gap:18px;padding:20px 0 4px}
-  #sampleNext,#roundNext{display:block;margin:auto;min-width:200px}
+  #roundNext{display:block;margin:auto;min-width:200px}
   .choices-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:auto}
   .choice-btn{text-align:center}
   .round-list{font-size:14px;line-height:2;margin-bottom:15px}
@@ -941,7 +933,6 @@
     .app-tab{padding:9px 1px;font-size:clamp(10px,2.95vw,13px)}
     .card-wrap{min-height:310px;border-radius:18px}
     .summary{padding:24px 12px}.summary h2{font-size:20px}
-    .first-row{font-size:clamp(38px,12vw,60px)}
     .trainer-tools{margin:12px 0}
     .trainer-tools button{flex:auto;font-size:12px;padding:7px 9px}
     #leaveRound{flex-basis:100%}
@@ -1017,14 +1008,7 @@
 
   <section class="app-view" id="trainerView" role="tabpanel" aria-labelledby="trainerTab">
 
-  <main class="card-wrap" id="cardWrap" data-screen="welcome">
-    <div class="summary" id="welcome">
-      <div class="first-row" lang="ja" aria-hidden="true"><span>あ</span>いうえお</div>
-      <h2>Знакомство с хираганой</h2>
-      <p>Узнайте, как читаются пять японских знаков, а затем выберите их чтения по памяти.</p>
-      <button class="btn" type="button" id="startIntro">Первые 5 знаков</button>
-      <button class="btn ghost" type="button" id="skipIntro">Сразу к обычной тренировке</button>
-    </div>
+  <main class="card-wrap" id="cardWrap" data-screen="question">
     <div class="summary" id="roundResult" hidden></div>
 
     <div class="card-top">
@@ -1092,7 +1076,7 @@
       <button class="chip" id="pairStart" type="button" aria-describedby="pairHint">Похожие знаки →</button>
       <span id="pairHint"></span>
     </div>
-    <div class="row"><button class="chip" id="replayIntro" type="button">Первые 5 знаков</button>
+    <div class="row">
       <button class="chip" id="btnMotion" type="button" aria-pressed="true">Анимации: вкл.</button>
       <button class="btn" type="button" id="closeSettings">Готово</button>
     </div>
@@ -1315,7 +1299,7 @@
     <p>Во вкладке «Статистика» сохраняются ежедневная активность, время ответов, точность и серии занятий. Там же показан прогноз будущих повторений по расписанию Эббингауза.</p>
     <p>Кнопка с луной или солнцем переключает дневное и ночное оформление всего тренажёра. Выбранная тема сохраняется в этом браузере.</p>
     <p>Серия (печать в правом верхнем углу) — это число подряд правильных ответов. Она сбрасывается при любой ошибке, но не влияет на сохранённый прогресс по карточкам.</p>
-    <p>В первом уроке посмотрите пять знаков, затем выберите чтение каждого. Образцы не считаются ответами. После проверки нажмите «Дальше». В обычной тренировке карточки меняются автоматически. Варианты можно выбирать клавишами 1–4, а ввод проверять клавишей Enter.</p>
+    <p>В обычной тренировке карточки меняются автоматически. Варианты можно выбирать клавишами 1–4, а ввод проверять клавишей Enter. На паузе кнопка «Проверить сейчас» проверяет, пора ли повторить знаки из текущего набора.</p>
     <p>«На слух»: прослушайте звук и выберите знак. Нужен японский голос браузера. «Похожие знаки» — короткий раунд с двумя чтениями на выбор. В нём приоритет у пар, которые вы путали в последних ответах.</p>
     <p>На верных ответах скорость меняет расчётный интервал не более чем на 15%. Для ввода даётся больше времени. После паузы, подсказки или повторного прослушивания скорость не учитывается. Отключить это можно в настройках. Ошибка возвращает знак в очередь независимо от скорости.</p>
     <p>Карта знаний начинается серой. Ошибки уводят знак к красному, а верные ответы — к зелёному. Нажмите на любой знак карты или на кнопку ♪ в карточке, чтобы услышать японское произношение. Наведение на блоки статистики временно подсвечивает соответствующие знаки.</p>
@@ -1572,7 +1556,7 @@ const MAX_DUE_BOOST = 6;   // потолок временного буста, ч
 ====================================================================== */
 
 const state = {
-  screen: "welcome",
+  screen: "question",
   round: null,                // временное ограничение очереди, не отдельное расписание
   deckFilter: "hiragana",     // hiragana | katakana | both
   answerMode: "type",         // type | choice | mixed | listen
@@ -1632,7 +1616,6 @@ function buildPool(){
 
 // Карта и счётчики следуют за текущим заданием, не изменяя сохранённый набор.
 function trainingCards(){
-  if(state.screen === "sample") return firstFive;
   return state.round?.cards ?? state.pool;
 }
 
@@ -1971,7 +1954,6 @@ function applyAnswer(card, isCorrect, response){
 ====================================================================== */
 
 const el = {
-  welcome: document.getElementById("welcome"),
   roundResult: document.getElementById("roundResult"),
   reviewDue: document.getElementById("reviewDue"),
   leaveRound: document.getElementById("leaveRound"),
@@ -2076,9 +2058,8 @@ function updateStatsPanel(){
   const decks = [...new Set(cards.map(c=>c.deck))];
   const deckName = decks.length > 1 ? "Обе азбуки" : decks[0] === "katakana" ? "Катакана" : "Хирагана";
   const modeName = {type:"Ввод ромадзи",choice:"4 варианта",mixed:"Вперемешку",listen:"На слух"};
-  const mode = state.screen === "sample" ? "Знакомство" : state.round?.pairs ? "Похожие знаки" :
-    state.round?.starter ? "4 варианта" : modeName[state.answerMode];
-  el.mapCount.textContent = state.screen === "welcome" ? "" : total;
+  const mode = state.round?.pairs ? "Похожие знаки" : modeName[state.answerMode];
+  el.mapCount.textContent = total;
   el.mapScope.textContent = `${deckName} · ${mode} · ${total} ${pluralRu(total,"знак","знака","знаков")} · Новых: ${unseen}`;
   const count = dueCards().length;
   el.reviewDue.hidden = !count || !!state.round || state.screen !== "question";
@@ -2152,7 +2133,10 @@ function pluralRu(value, one, few, many){
 }
 
 function formatRestDuration(ms){
-  if(ms < MINUTE_MS) return "меньше чем через минуту";
+  if(ms < MINUTE_MS){
+    const seconds = Math.ceil(ms / 1000);
+    return `через ${seconds} ${pluralRu(seconds,"секунду","секунды","секунд")}`;
+  }
   const minutes = Math.max(1, Math.ceil(ms / MINUTE_MS));
   if(minutes < 60) return `через ${minutes} ${pluralRu(minutes,"минуту","минуты","минут")}`;
   const hours = Math.ceil(ms / HOUR_MS);
@@ -2169,7 +2153,7 @@ function getNextReviewAt(){
   return reviewTimes.length ? Math.min(...reviewTimes) : null;
 }
 
-function updateRestCountdown(){
+function updateRestCountdown(manual = false){
   if(!state.resting || activeView !== "trainer") return;
   clearTimeout(reviewWakeTimer);
 
@@ -2177,18 +2161,28 @@ function updateRestCountdown(){
   const nextReviewAt = getNextReviewAt();
   if(nextReviewAt !== null && nextReviewAt <= now){
     startQuestion();
+    if(manual && state.current) focusCard();
     return;
+  }
+
+  if(manual){
+    updateStatsPanel();
+    const time = new Date(now).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    el.feedbackStrip.textContent = `Проверено в ${time}. В этом наборе пока нечего повторять.`;
   }
 
   const restTime = document.getElementById("restTime");
   if(restTime){
     restTime.textContent = nextReviewAt === null
       ? "На сегодня всё"
-      : `Приходите ${formatRestDuration(nextReviewAt - now)}`;
+      : `Следующий повтор ${formatRestDuration(nextReviewAt - now)}`;
   }
 
   if(nextReviewAt !== null){
-    const untilWake = Math.max(1000, Math.min(30000, nextReviewAt - now + 50));
+    const remaining = nextReviewAt - now;
+    const untilWake = remaining <= MINUTE_MS
+      ? (remaining % 1000 || 1000)
+      : Math.min(30000, remaining - MINUTE_MS);
     reviewWakeTimer = window.setTimeout(updateRestCountdown, untilWake);
   }
 }
@@ -2204,17 +2198,17 @@ function renderRestState(){
   el.glyph.classList.remove("entering","flash-correct","flash-wrong");
   el.glyph.textContent = "休";
   el.speakBtn.disabled = true;
-  el.feedbackStrip.innerHTML = '<span class="hint">Все доступные карточки отвечены правильно.</span>';
+  el.feedbackStrip.innerHTML = '<span class="hint">Все доступные карточки пройдены.</span>';
   el.answerZone.innerHTML = `
-    <div class="study-rest" role="status">
+    <div class="study-rest">
       <h2>Отличная работа!</h2>
-      <p class="study-rest-time" id="restTime">Рассчитываем следующее повторение…</p>
+      <p class="study-rest-time" id="restTime" role="timer">Рассчитываем следующее повторение…</p>
       <p class="study-rest-note">Когда срок наступит, тренировка продолжится автоматически.</p>
       <button class="btn secondary" id="checkReviewsNow" type="button">Проверить сейчас</button>
     </div>
   `;
   el.inkFill.style.width = "100%";
-  document.getElementById("checkReviewsNow").addEventListener("click", startQuestion);
+  document.getElementById("checkReviewsNow").addEventListener("click", () => updateRestCountdown(true));
   updateStatsPanel();
   renderHeatmap();
   updateRestCountdown();
@@ -3293,7 +3287,6 @@ function renderStageTrack(stage){
    8. РЕНДЕР ВОПРОСА
 ====================================================================== */
 
-const firstFive = ALL_CARDS_SOURCE.slice(0,5);
 const panels = Array.from(document.querySelectorAll(".trainer-tools [aria-controls]"));
 function setPanelOpen(button,open){
   button.setAttribute("aria-expanded",String(open));
@@ -3325,16 +3318,15 @@ function showScreen(screen){
   el.cardWrap.classList.remove("listening");
   state.screen = screen;
   el.cardWrap.dataset.screen = screen;
-  el.welcome.hidden = screen !== "welcome";
   el.roundResult.hidden = screen !== "result";
-  el.leaveRound.hidden = screen !== "sample" && !(screen === "question" && state.round);
+  el.leaveRound.hidden = !(screen === "question" && state.round);
   el.settingsToggle.hidden = screen !== "question" || !!state.round;
   el.audioNotice.textContent = "";
   el.cardWrap.classList.remove("is-resting");
   el.speakBtn.disabled = false;
-  el.speakBtn.textContent = screen === "sample" ? "♪ Прослушать" : "♪";
+  el.speakBtn.textContent = "♪";
   el.speakBtn.title = "Произнести знак";
-  el.speakBtn.setAttribute("aria-label",screen === "sample" ? "Прослушать" : "Произнести текущий знак");
+  el.speakBtn.setAttribute("aria-label","Произнести текущий знак");
 }
 
 async function playTrainerVoice(card, force, target = el.audioNotice){
@@ -3364,49 +3356,17 @@ function startRegular(){
   focusCard();
 }
 
-function showSample(index){
-  clearTimeout(reviewWakeTimer);
-  cancelActiveFeedback();
-  const card = firstFive[index];
-  state.current = card;
-  state.awaitingNext = false;
-  state.resting = false;
-  showScreen("sample");
-  el.reviewDue.hidden = true;
-  el.cardDeckTag.textContent = "Хирагана · знакомство";
-  el.cardQueueInfo.textContent = `${index+1} из 5`;
-  el.stageTrack.replaceChildren();
-  el.glyph.classList.remove("entering","flash-correct","flash-wrong");
-  el.glyph.textContent = card.kana;
-  el.feedbackStrip.innerHTML = `<span><span class="visually-hidden">${card.kana} </span>Читается <b>${card.romaji[0]}</b> (примерно «${"аиуэо"[index]}»)</span>`;
-  el.answerZone.innerHTML = '<button class="btn" type="button" id="sampleNext">Дальше</button>';
-  updateStatsPanel();
-  renderHeatmap();
-  document.getElementById("sampleNext").onclick = () => {
-    if(index+1 < firstFive.length) showSample(index+1);
-    else startRound(firstFive, true);
-  };
-  focusCard();
-}
-
-function startIntro(){
-  openPanel(null);
-  state.round = null;
-  persistSettings();
-  showSample(0);
-}
-
-function startRound(cards, starter, pairs=null){
+function startRound(cards, pairs=null){
   openPanel(null);
   resetSessionState();
-  state.round = {cards,starter,pairs};
+  state.round = {cards,pairs};
   updateStreakBadge();
   startQuestion();
   focusCard();
 }
 
 function finishRound(){
-  const {cards,starter,pairs} = state.round;
+  const {cards,pairs} = state.round;
   const difficult = cards.filter(c => state.sessionMistakes[c.id]);
   const easy = cards.filter(c => !state.sessionMistakes[c.id]);
   const readings = list => list.map(c => `<span><b lang="ja">${c.kana}</b> ${c.romaji[0]}</span>`).join(" ");
@@ -3425,23 +3385,20 @@ function finishRound(){
       <button class="btn secondary" id="retryHard" type="button" ${difficult.length ? "" : "disabled"}>Повторить трудные</button>
       <button class="btn" type="button" id="continueTrainer">Продолжить</button>
     </div>`;
-  document.getElementById("retryHard").onclick = () => startRound(difficult,starter,pairs);
+  document.getElementById("retryHard").onclick = () => startRound(difficult,pairs);
   document.getElementById("continueTrainer").onclick = startRegular;
   el.roundResult.querySelector("h2").focus({preventScroll:true});
   el.cardWrap.scrollIntoView({block:"nearest"});
 }
 
-document.getElementById("startIntro").onclick = startIntro;
-document.getElementById("replayIntro").onclick = startIntro;
 document.getElementById("pairStart").onclick = () => {
   const pairs = choosePairs();
-  if(pairs.length) startRound(pairs.flatMap(({a,b})=>[a,b]),false,pairs);
+  if(pairs.length) startRound(pairs.flatMap(({a,b})=>[a,b]),pairs);
 };
-document.getElementById("skipIntro").onclick = startRegular;
 el.leaveRound.onclick = startRegular;
 el.reviewDue.onclick = () => {
   const due = dueCards();
-  if(due.length) startRound(due,false);
+  if(due.length) startRound(due);
 };
 document.getElementById("closeSettings").onclick = () => {
   setPanelOpen(el.settingsToggle,false);
@@ -3456,7 +3413,7 @@ document.getElementById("closeSettings").onclick = () => {
 };
 
 function resolveCurrentMode(){
-  if(state.round?.starter || state.round?.pairs) return "choice";
+  if(state.round?.pairs) return "choice";
   if(state.answerMode === "mixed"){
     return Math.random() < 0.5 ? "type" : "choice";
   }
@@ -3693,7 +3650,7 @@ function renderChoiceInput(card){
 
 function pickDistractors(card, count){
   // приоритет: знаки из той же "строки" (похожая форма/звук), иначе случайные из пула
-  const pool = state.round?.starter ? firstFive : state.round ? ALL_CARDS_SOURCE : state.pool;
+  const pool = state.round ? ALL_CARDS_SOURCE : state.pool;
   const sameDeckOthers = pool.filter(c => c.id !== card.id && c.deck === card.deck);
   const source = sameDeckOthers.length >= count ? sameDeckOthers : pool.filter(c => c.id !== card.id);
   const pair = confusedPairs(pool).find(({a,b})=>a===card || b===card);
@@ -4216,12 +4173,7 @@ migrateProgressToForgettingCurve();
 buildPool();
 updateStreakBadge();
 renderStatisticsDashboard();
-if(loadSettings() || Object.keys(studyHistory).length || Object.values(progress).some(p => p.seenTotal > 0)){
-  startQuestion();
-} else {
-  showScreen("welcome");
-  updateStatsPanel();
-}
+startQuestion();
 
 window.KanaGrammarHost = {
   openGrammar:()=>switchAppView("grammar"),
