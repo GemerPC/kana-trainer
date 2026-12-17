@@ -882,6 +882,54 @@
   .round-list b{font:600 22px var(--serif)}
   .summary-actions{justify-content:center;flex-wrap:wrap}
   #roundResult h2:focus{outline:none}
+  .deck-and-star,.picker-head,#pickerBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .kana-star{display:inline-grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;
+    background:var(--paper);color:var(--ink-soft);border:1px solid var(--line-strong);font:23px/1 var(--sans);cursor:pointer}
+  .kana-star[aria-pressed=true]{color:var(--gold);border-color:currentColor;background:var(--paper-soft)}
+  .kana-star:hover{border-color:var(--gold)}
+  #practicePicker{margin:0 0 16px}
+  #practicePicker p,#pickerBar p,.picker-help{margin:8px 0 0;color:var(--ink-soft);font:400 12px/1.6 var(--sans)}
+  #practiceTotals{font-size:12px;color:var(--ink-soft);margin-left:auto}
+  #practicePicker .btn,#pickerBar .btn,#practicePicker .chip{padding:10px 15px;min-height:42px;font-size:13px}
+  #pickFavorites{color:var(--ink);border-radius:12px}
+  #pickerOptions{background:var(--paper-soft);border-radius:14px;padding:4px 14px 12px;margin:12px 0 0}
+  #smartPicks{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  #smartPicks .chip{border-radius:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12px}
+  #smartPicks b{font:600 12px var(--mono)}
+  #smartPicks button:disabled{opacity:.6;cursor:default;transform:none}
+  .picker-help summary{cursor:pointer;color:var(--moss);font-weight:600;padding:4px 0}
+  .picker-help ul{padding-left:17px;margin:8px 0}
+  #pickerNotice:empty{display:none}
+  #pickerBar{justify-content:space-between;
+    background:var(--paper);border:1px solid var(--line-strong);border-radius:16px;padding:14px;margin-top:16px;box-shadow:0 5px 16px #281a1312}
+  #pickerBar strong,#pickerBar .link{font-size:13px}
+  #pickerBar .link{margin-left:8px;color:var(--ink-soft);border:none;background:none;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;padding:4px 0;font-family:inherit}
+  #pickerBar .link:disabled{opacity:.55;cursor:default}
+  #pickerBar p{margin:4px 0 0}
+  #kanaHeatmap.picking{gap:9px;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));padding-top:4px}
+  #pickerShortcut{display:none;width:100%;margin-top:10px}
+  @media(max-width:949px){#pickerShortcut{display:block}}
+  .round-list{max-width:100%;overflow-wrap:anywhere}
+  .heat-cell.is-favorite,.heat-cell.is-picked{position:relative}
+  .heat-cell.is-picked{outline:2px solid var(--ink);outline-offset:2px}
+  .heat-cell.is-favorite::before,.heat-cell.is-picked::before{
+    content:"★";position:absolute;top:-5px;right:-4px;display:grid;place-items:center;width:16px;height:16px;
+    background:var(--paper);border-radius:50%;font:700 12px/1 var(--sans);color:var(--gold);border:1px solid var(--line)}
+  .heat-cell.is-picked::before{content:"✓";background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .heat-cell:focus-visible{box-shadow:0 0 0 5px var(--gold)}
+  .kana-star:focus-visible,#practicePicker button:focus-visible,#pickerBar button:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+  @media(max-width:640px){
+    .picker-head>*:not(:empty),#pickerBar .btn{width:100%}
+    #practiceTotals{text-align:center}
+    #smartPicks .chip{flex:1 1 160px}
+    #pickerBar{gap:8px;padding:10px}
+    #pickerBar strong,#pickerBar .link{font-size:12px}
+    #pickerBar p{font-size:11px}
+    .deck-and-star{gap:6px}
+    .knowledge-detail{flex-wrap:wrap}
+    .knowledge-detail .detail-copy{min-width:120px}
+  }
   .romaji-input{min-width:0}
   .app-tabs{max-width:100%;flex-wrap:wrap}
   .memory-detail{margin:18px auto 0;max-width:680px}
@@ -1015,7 +1063,10 @@
     <div class="summary" id="roundResult" hidden></div>
 
     <div class="card-top">
-      <span class="deck-tag" id="cardDeckTag">ХИРАГАНА</span>
+      <div class="deck-and-star">
+        <span class="deck-tag" id="cardDeckTag">ХИРАГАНА</span>
+        <button type="button" class="kana-star" id="favoriteCurrent" aria-pressed="false" aria-label="Добавить в избранное" hidden>☆</button>
+      </div>
       <button class="chip" id="reviewDue" type="button" title="Повторить просроченные знаки из всех наборов" hidden></button>
       <div>
         <span id="cardQueueInfo">Вопрос 1</span>
@@ -1121,7 +1172,7 @@
       <div>
         <h2 id="progressTitle">Карта знаний</h2>
         <p id="mapScope" role="status"></p>
-        <p>Нажмите на знак, чтобы увидеть чтение, кривую забывания и историю ошибок.</p>
+        <p id="inspectHint">Нажмите на знак, чтобы увидеть чтение, кривую забывания и историю ошибок.</p>
       </div>
       <div class="map-mode">
         <div class="chip-group" id="mapModes" role="group" aria-label="Окраска карты">
@@ -1133,8 +1184,39 @@
         </div>
       </div>
     </div>
+    <div id="practicePicker">
+      <div class="picker-head">
+        <button class="btn" type="button" id="togglePicker" aria-expanded="false" aria-controls="pickerOptions">Выбрать знаки для практики</button>
+        <button class="chip" type="button" id="pickFavorites">★ Избранное · 0</button>
+        <span id="practiceTotals"></span>
+      </div>
+      <div id="pickerOptions" hidden>
+        <p>Отметьте знаки на карте или выберите подборку. Она заменит выделение на этой карте, затем его можно изменить.</p>
+        <div id="smartPicks" role="group" aria-label="Подборки по результатам тренировки"></div>
+        <p id="noSmartPicks" hidden>Подходящих знаков пока нет. Выберите их вручную или пройдите обычную тренировку.</p>
+        <details class="picker-help">
+          <summary>Как подбираются знаки?</summary>
+          <ul>
+            <li>Часто ошибаюсь — от двух ошибок за последние пять ответов.</li>
+            <li>Точность ниже 80% — по всем ответам на знак.</li>
+            <li>Долго вспоминаю — в среднем дольше 5 секунд на ввод или 3 секунд на выбор. Учитываются до пяти последних верных ответов с замером времени.</li>
+            <li>Скоро забуду — прогноз памяти от 85 до 90%, срок ещё не наступил.</li>
+            <li>Путаю — оба знака пары, если вместо одного вы отвечали чтением другого.</li>
+          </ul>
+          <p>Подборки используют историю обычных тренировок. Без подходящих ответов список будет пуст.</p>
+        </details>
+        <button id="pickerShortcut" class="btn" type="button" disabled>Тренировать выбранные</button>
+      </div>
+      <p id="pickerNotice" role="status"></p>
+    </div>
     <p id="memoryHint" hidden>Прогноз вспоминания: зелёные — выше 85%, жёлтые — около порога, красные — ниже. Серые — новые знаки.</p>
     <div class="kana-heatmap" id="kanaHeatmap"></div>
+    <div id="pickerBar" hidden>
+      <div><strong id="pickedCount" role="status"></strong> <button type="button" id="clearPicks" class="link">Снять выделение</button>
+        <p>У практики своя статистика. Расписание и серия не изменятся.</p>
+      </div>
+      <button class="btn" id="practiceSelected" type="button" disabled>Тренировать выбранные</button>
+    </div>
     <div class="knowledge-detail" id="knowledgeDetail" aria-live="polite" aria-label="Подробности выбранного знака">
       <span class="detail-placeholder">Выберите знак на карте — здесь появятся точность, ошибки и время следующего повторения.</span>
     </div>
@@ -1417,6 +1499,7 @@ const SETTINGS_KEY = "kanaTrainerSettingsV1";
 const GRAMMAR_STORAGE_KEY = "kanaTrainerGrammarV1";
 const VOCABULARY_STORAGE_KEY = "kanaTrainerVocabularyV1";
 const HISTORY_KEY = "kanaTrainerHistoryV1";
+const PRACTICE_KEY = "kanaTrainerPracticeV1";
 
 function loadProgress(){
   try{
@@ -1566,9 +1649,37 @@ function newSession(){
   };
 }
 
+function validatePractice(data){
+  const known = new Set(ALL_CARDS_SOURCE.map(c=>c.id));
+  const record = value => value && typeof value==="object" && !Array.isArray(value);
+  const ids = list => {
+    if(!Array.isArray(list) || list.some(id=>!known.has(id))) throw new Error("Повреждён список знаков для практики.");
+    return [...new Set(list)];
+  };
+  if(!record(data) || !record(data.stats)) throw new Error("Повреждены данные практики.");
+  const stats = {};
+  for(const [id,score] of Object.entries(data.stats)){
+    if(!known.has(id) || !record(score) || ![score.correct,score.wrong].every(n=>Number.isSafeInteger(n) && n>=0 && n<=1e9)){
+      throw new Error("Повреждены результаты практики.");
+    }
+    stats[id]={correct:score.correct,wrong:score.wrong};
+  }
+  return {selected:ids(data.selected),favorites:ids(data.favorites),stats};
+}
+
+function loadPractice(){
+  try{
+    const raw=localStorage.getItem(PRACTICE_KEY);
+    if(raw) return validatePractice(JSON.parse(raw));
+  }catch(error){ /* Не затрагиваем основную очередь при повреждённой копии. */ }
+  return {selected:[],favorites:[],stats:{}};
+}
+
 const state = {
   session: newSession(),
   freePractice: null,
+  practice: loadPractice(),
+  picking: false,
   screen: "question",
   round: null,                // временное ограничение очереди, не отдельное расписание
   deckFilter: "hiragana",     // hiragana | katakana | both
@@ -1616,6 +1727,7 @@ const DECK_STATS_FILTERS = [
 ====================================================================== */
 
 function buildPool(){
+  el.pickerNotice.textContent="";
   let cards = ALL_CARDS_SOURCE.filter(c => {
     if(state.deckFilter !== "both" && c.deck !== state.deckFilter) return false;
     if(c.group === "dakuten" && !state.includeDakuten) return false;
@@ -1628,7 +1740,7 @@ function buildPool(){
 
 // Карта и счётчики следуют за текущим заданием, не изменяя сохранённый набор.
 function trainingCards(){
-  return state.round?.cards ?? state.pool;
+  return state.freePractice?.cards ?? state.round?.cards ?? state.pool;
 }
 
 // Подбираем пары только в пределах одной азбуки. Если чтение неоднозначно
@@ -1760,8 +1872,8 @@ function pickNextCard(){
   const pendingRetryIds = new Set(session._pendingReturns.map(item => item.id));
   const scheduled = pool.filter(card => {
     if(pendingRetryIds.has(card.id)) return false;
+    if(state.round || state.freePractice?.cards) return !session.sessionSeenMap[card.id];
     if(state.freePractice) return getCardProgress(card.id).seenTotal > 0;
-    if(state.round) return !session.sessionSeenMap[card.id];
     const p = getCardProgress(card.id);
     return !p.seenTotal || isMemoryDue(p, now) || p.lastResult === "wrong";
   });
@@ -1902,8 +2014,15 @@ function applyAnswer(card, isCorrect, response){
   }
   tickPendingReturns();
 
-  // Не записываем даже скорость и точность: они влияют на будущие интервалы.
-  if(state.freePractice) return;
+  // Статистика выбранных знаков хранится отдельно от истории и расчёта интервалов.
+  if(state.freePractice){
+    if(session.cards){
+      const score = state.practice.stats[card.id] ??= {correct:0,wrong:0};
+      score[isCorrect ? "correct" : "wrong"]++;
+      savePractice();
+    }
+    return;
+  }
 
   const ms = measureRecall();
   const mode = state.round?.pairs ? "pair" : state.currentMode;
@@ -1974,6 +2093,20 @@ function applyAnswer(card, isCorrect, response){
 ====================================================================== */
 
 const el = {
+  favoriteCurrent: document.getElementById("favoriteCurrent"),
+  picker: document.getElementById("practicePicker"),
+  togglePicker: document.getElementById("togglePicker"),
+  pickFavorites: document.getElementById("pickFavorites"),
+  pickerOptions: document.getElementById("pickerOptions"),
+  smartPicks: document.getElementById("smartPicks"),
+  pickerNotice: document.getElementById("pickerNotice"),
+  pickerBar: document.getElementById("pickerBar"),
+  practiceSelected: document.getElementById("practiceSelected"),
+  pickerShortcut: document.getElementById("pickerShortcut"),
+  clearPicks: document.getElementById("clearPicks"),
+  pickedCount: document.getElementById("pickedCount"),
+  practiceTotals: document.getElementById("practiceTotals"),
+  memoryDetail: document.getElementById("memoryDetail"),
   roundResult: document.getElementById("roundResult"),
   reviewDue: document.getElementById("reviewDue"),
   leaveRound: document.getElementById("leaveRound"),
@@ -2478,12 +2611,188 @@ function showMemoryDetail(card, box = document.getElementById("memoryDetail")){
   draw();
 }
 
+function savePractice(){
+  try{
+    localStorage.setItem(PRACTICE_KEY,JSON.stringify(state.practice));
+  }catch(error){
+    const target = el.picker.closest("[hidden]") ? el.audioNotice : el.pickerNotice;
+    target.textContent = "Не удалось сохранить данные практики. Проверьте свободное место в браузере.";
+  }
+}
+
+function paintStar(button,card){
+  const starred = state.practice.favorites.includes(card.id);
+  button.setAttribute("aria-pressed",String(starred));
+  button.title = starred ? "Убрать из избранного" : "Добавить в избранное";
+  button.setAttribute("aria-label",button.title);
+  button.textContent = starred ? "★" : "☆";
+}
+function paintCurrentStar(){
+  const hidden = !state.current || state.resting || state.screen!=="question" || isListeningQuestion();
+  el.favoriteCurrent.hidden = hidden;
+  if(!hidden) paintStar(el.favoriteCurrent,state.current);
+}
+function toggleFavorite(card){
+  if(!card) return;
+  el.pickerNotice.textContent="";
+  const ids = state.practice.favorites;
+  if(ids.includes(card.id)) ids.splice(ids.indexOf(card.id),1);
+  else ids.push(card.id);
+  paintCurrentStar();
+  for(const cell of el.kanaHeatmap.querySelectorAll(".heat-cell")){
+    if(cell.dataset.cardId===card.id) setCellColor(cell,getCardProgress(card.id));
+  }
+  const star = el.knowledgeDetail.querySelector(".kana-star");
+  if(star?.dataset.cardId===card.id) paintStar(star,card);
+  updatePicker();
+  savePractice();
+}
+el.favoriteCurrent.onclick = () => {
+  if(!el.favoriteCurrent.hidden) toggleFavorite(state.current);
+};
+
+function practiceGroups(cards,now=Date.now()){
+  const groups = [
+    {id:"errors",title:"Часто ошибаюсь",cards:[]},
+    {id:"accuracy",title:"Точность ниже 80%",cards:[]},
+    {id:"slow",title:"Долго вспоминаю",cards:[]},
+    {id:"soon",title:"Скоро забуду",cards:[]},
+    {id:"confused",title:"Путаю с другими",cards:[]}
+  ];
+  const [errors,accuracy,slow,soon,confused] = groups;
+  const pairs = new Set(confusedPairs(cards).flatMap(({a,b})=>[a.id,b.id]));
+  for(const card of cards){
+    if(pairs.has(card.id)) confused.cards.push(card);
+    const p = progress[card.id];
+    if(!p?.seenTotal) continue;
+    const trace = p.attempts || [];
+    const mistakes = trace.length ? trace.slice(-5).filter(a=>!a.correct).length
+      : p.seenTotal<=5 ? p.seenTotal-p.correctTotal : 0;
+    if(mistakes>=2) errors.cards.push(card);
+    if(p.correctTotal/p.seenTotal<.8) accuracy.cards.push(card);
+    const timed = trace.filter(a=>a.correct && a.ms>0 && a.mode).slice(-5);
+    if(timed.length && timed.reduce((sum,a)=>sum+a.ms/(a.mode==="type" ? 5000 : 3000),0)>timed.length) slow.cards.push(card);
+    const memory = getRetrievability(p,now);
+    if(!isMemoryDue(p,now) && memory>=TARGET_RETENTION && memory<=.9) soon.cards.push(card);
+  }
+  return groups;
+}
+
+function selectedHere(){
+  return state.pool.filter(c=>state.practice.selected.includes(c.id));
+}
+function updatePicker(){
+  const available = !state.round && !state.freePractice?.cards;
+  el.picker.hidden = !available;
+  if(!available) state.picking=false;
+  el.kanaHeatmap.classList.toggle("picking",state.picking);
+  el.togglePicker.setAttribute("aria-expanded",String(state.picking));
+  el.pickerOptions.hidden = el.pickerBar.hidden = !state.picking;
+  el.knowledgeDetail.hidden = state.picking;
+  document.getElementById("inspectHint").hidden = state.picking;
+  if(!available) return;
+  const selected = selectedHere().length;
+  const favoriteCount = state.pool.filter(c=>state.practice.favorites.includes(c.id)).length;
+  el.togglePicker.textContent = state.picking ? "Вернуться к карте" : "Выбрать знаки для практики"+(selected ? " · "+selected : "");
+  el.pickFavorites.textContent = "★ Избранное · "+favoriteCount;
+  const scores = state.pool.map(c=>state.practice.stats[c.id]).filter(Boolean);
+  el.practiceTotals.textContent = scores.length
+    ? "Практика · верно: "+scores.reduce((n,s)=>n+s.correct,0)+" · ошибок: "+scores.reduce((n,s)=>n+s.wrong,0)
+    : "";
+  if(!state.picking) return;
+  const hidden = state.practice.selected.length-selected;
+  el.pickedCount.textContent = "Выбрано: "+selected+(hidden ? " · вне карты: "+hidden : "");
+  el.clearPicks.disabled = selected===0;
+  for(const button of [el.practiceSelected,el.pickerShortcut]){
+    button.disabled=selected===0;
+    button.textContent="Тренировать выбранные"+(selected ? " · "+selected : "");
+  }
+  const groups=practiceGroups(state.pool);
+  const suggested=groups.some(group=>group.cards.length);
+  document.getElementById("noSmartPicks").hidden=suggested;
+  el.smartPicks.hidden=!suggested;
+  for(const group of groups){
+    let button = el.smartPicks.querySelector('[data-pick="'+group.id+'"]');
+    if(!button){
+      button = document.createElement("button");
+      button.type="button"; button.className="chip";
+      button.dataset.pick=group.id;
+      button.innerHTML=group.title+" <b></b>";
+      el.smartPicks.appendChild(button);
+    }
+    button.querySelector("b").textContent=group.cards.length;
+    button.hidden=button.disabled=!group.cards.length;
+  }
+}
+
+function pickCards(cards,message=""){
+  const visible = new Set(state.pool.map(c=>c.id));
+  const other = state.practice.selected.filter(id=>!visible.has(id));
+  state.practice.selected = [...other,...cards.map(c=>c.id)];
+  el.pickerNotice.textContent=message;
+  savePractice();
+  if(!state.picking){
+    state.picking=true;
+    renderHeatmap();
+  } else {
+    for(const cell of el.kanaHeatmap.querySelectorAll(".heat-cell")) paintPicked(cell);
+    updatePicker();
+  }
+}
+function paintPicked(cell){
+  const on=state.practice.selected.includes(cell.dataset.cardId);
+  cell.classList.toggle("is-picked",on);
+  cell.setAttribute("aria-pressed",String(on));
+}
+function togglePicked(cell){
+  const id=cell.dataset.cardId, list=state.practice.selected;
+  if(list.includes(id)) list.splice(list.indexOf(id),1);
+  else list.push(id);
+  el.pickerNotice.textContent="";
+  paintPicked(cell);
+  updatePicker();
+  savePractice();
+}
+el.togglePicker.onclick=()=>{
+  state.picking=!state.picking;
+  el.pickerNotice.textContent="";
+  renderHeatmap();
+};
+el.pickFavorites.onclick=()=>{
+  const cards=state.pool.filter(c=>state.practice.favorites.includes(c.id));
+  if(!cards.length){
+    el.pickerNotice.textContent="На этой карте пока нет избранных знаков. Нажмите ☆ на карточке или в подробностях знака.";
+    return;
+  }
+  pickCards(cards,"Выбрано избранное на этой карте. Список можно изменить перед стартом.");
+};
+el.smartPicks.onclick=event=>{
+  const id=event.target.closest("[data-pick]")?.dataset.pick;
+  if(!id) return;
+  const group=practiceGroups(state.pool).find(g=>g.id===id);
+  if(!group?.cards.length) return updatePicker();
+  pickCards(group.cards,group.title+" · "+group.cards.length+". Можно добавить или снять знаки.");
+};
+el.clearPicks.onclick=()=>pickCards([]);
+el.pickerShortcut.onclick=el.practiceSelected.onclick=()=>startSelectedPractice(selectedHere());
+
 function showKnowledgeDetail(card, pin = false){
+  if(state.picking) return;
   if(pin){
     inspectedCardId = card.id;
     showMemoryDetail(card);
   }
   el.knowledgeDetail.innerHTML = cardDetailMarkup(card);
+  const score=state.practice.stats[card.id];
+  if(score) el.knowledgeDetail.querySelector(".detail-copy").insertAdjacentHTML("beforeend",
+    `<p>Практика · верно: ${score.correct} · ошибок: ${score.wrong}</p>`);
+  if(inspectedCardId===card.id){
+    const star=document.createElement("button");
+    star.type="button";star.className="kana-star";star.dataset.cardId=card.id;
+    paintStar(star,card);
+    star.onclick=()=>toggleFavorite(card);
+    el.knowledgeDetail.appendChild(star);
+  }
   el.kanaHeatmap.querySelectorAll(".heat-cell").forEach(cell => {
     cell.classList.toggle("is-inspected",cell.dataset.cardId === inspectedCardId);
     cell.setAttribute("aria-pressed",cell.dataset.cardId === inspectedCardId ? "true" : "false");
@@ -2491,6 +2800,7 @@ function showKnowledgeDetail(card, pin = false){
 }
 
 function restoreKnowledgeDetail(){
+  if(state.picking) return;
   const card = trainingCards().find(item => item.id === inspectedCardId);
   if(card) showKnowledgeDetail(card);
   else el.knowledgeDetail.innerHTML = '<span class="detail-placeholder">Выберите знак на карте — здесь появятся точность, ошибки и время следующего повторения.</span>';
@@ -2503,11 +2813,14 @@ function setCellColor(cell,p){
   if(state.mapMode === "memory") cell.dataset.retention = tone.value || "—";
   else delete cell.dataset.retention;
   cell.dataset.progressCategory = getProgressCategory(p);
-  cell.setAttribute("aria-label", `${cell.textContent}, ${cell.dataset.reading}, ${tone.label}, ${getMemoryScheduleLabel(p)}. Произнести.`);
+  const starred=state.practice.favorites.includes(cell.dataset.cardId);
+  cell.classList.toggle("is-favorite",starred);
+  cell.setAttribute("aria-label", `${cell.textContent}, ${cell.dataset.reading}, ${tone.label}, ${getMemoryScheduleLabel(p)}.${starred ? " В избранном." : ""} ${state.picking ? "Выбрать для практики." : "Произнести."}`);
 }
 function refreshMemoryMap(){
   if(activeView!=="trainer" || document.hidden || el.mapToggle.getAttribute("aria-expanded")!=="true") return;
   updateStatsPanel();
+  if(state.picking) updatePicker();
   for(const cell of el.kanaHeatmap.querySelectorAll(".heat-cell")) setCellColor(cell,getCardProgress(cell.dataset.cardId));
   if(activeStatFilter) setHeatmapFilter(activeStatFilter);
   if(inspectedCardId) restoreKnowledgeDetail();
@@ -2515,6 +2828,8 @@ function refreshMemoryMap(){
 window.setInterval(refreshMemoryMap,30000);
 function renderHeatmap({keepGraph=false} = {}){
   if(!el.kanaHeatmap) return;
+  updatePicker();
+  paintCurrentStar();
   const memory = state.mapMode === "memory";
   setActiveChip(document.getElementById("mapModes"),"map",state.mapMode);
   el.kanaHeatmap.classList.toggle("memory",memory);
@@ -2551,17 +2866,24 @@ function renderHeatmap({keepGraph=false} = {}){
     const p = getCardProgress(card.id);
     const cell = document.createElement("button");
     cell.type = "button";
-    const secret = state.currentMode==="listen" && !state.awaitingNext;
+    const secret = state.picking || (state.currentMode==="listen" && !state.awaitingNext);
     cell.className = "heat-cell" + (!secret && state.current?.id === card.id ? " is-current" : "") + (pinned === card ? " is-inspected" : "");
     cell.textContent = card.kana;
     cell.dataset.reading = card.romaji[0];
-    setCellColor(cell,p);
     cell.dataset.cardId = card.id;
+    setCellColor(cell,p);
+    if(state.picking){
+      cell.classList.remove("is-inspected");
+      paintPicked(cell);
+      cell.onclick=()=>togglePicked(cell);
+      el.kanaHeatmap.appendChild(cell);
+      return;
+    }
     cell.setAttribute("aria-pressed",card.id === inspectedCardId ? "true" : "false");
     cell.addEventListener("pointerenter", e => { if(e.pointerType === "mouse" && !inspectedCardId) showKnowledgeDetail(card); });
-    cell.addEventListener("pointerleave", restoreKnowledgeDetail);
+    cell.addEventListener("pointerleave", () => {if(!inspectedCardId) restoreKnowledgeDetail()});
     cell.addEventListener("focus", () => {if(!inspectedCardId) showKnowledgeDetail(card)});
-    cell.addEventListener("blur", restoreKnowledgeDetail);
+    cell.addEventListener("blur", () => {if(!inspectedCardId) restoreKnowledgeDetail()});
     cell.addEventListener("click", () => {
       ignoreSpeed();
       showKnowledgeDetail(card,true);
@@ -2572,7 +2894,8 @@ function renderHeatmap({keepGraph=false} = {}){
   }
   if(activeStatFilter) setHeatmapFilter(activeStatFilter);
   restoreKnowledgeDetail();
-  if(!keepGraph || !pinned) showMemoryDetail(pinned);
+  if(state.picking) el.memoryDetail.hidden=true;
+  else if(!keepGraph || !pinned || el.memoryDetail.hidden) showMemoryDetail(pinned);
 }
 
 function setHeatmapFilter(category){
@@ -3068,7 +3391,7 @@ function switchAppView(viewName){
     if(viewName === "grammar") window.KanaGrammar?.onViewChange(true);
     if(viewName === "vocabulary") window.KanaVocabulary?.onViewChange(true);
     if(viewName === "trainer"){
-      if(state.screen === "question" && !state.round && (!state.freePractice || state.awaitingNext)) startQuestion();
+      if(state.screen === "question" && !state.round && !state.freePractice?.cards && (!state.freePractice || state.awaitingNext)) startQuestion();
       else {
         updateStatsPanel();
         if(state.freePractice) updatePracticeReturn();
@@ -3384,6 +3707,16 @@ function startFreePractice(){
   focusCard();
 }
 
+function startSelectedPractice(cards){
+  if(!cards.length || state.round || activeView!=="trainer") return;
+  openPanel(null);
+  state.picking=false;
+  el.pickerNotice.textContent="";
+  state.freePractice={...newSession(),cards};
+  startQuestion();
+  focusCard();
+}
+
 function updatePracticeReturn(){
   if(!state.freePractice || activeView !== "trainer") return;
   clearTimeout(reviewWakeTimer);
@@ -3392,6 +3725,9 @@ function updatePracticeReturn(){
   const ready = remaining <= 0;
   el.leaveRound.classList.toggle("is-due",ready);
   el.leaveRound.textContent = ready ? "К расписанию · пора повторить" : "К расписанию";
+  if(state.freePractice.cards && state.screen==="result"){
+    document.getElementById("continueTrainer").textContent=el.leaveRound.textContent;
+  }
   if(!ready && next !== null){
     reviewWakeTimer = window.setTimeout(updatePracticeReturn,Math.min(2147483647,Math.ceil(remaining)));
   }
@@ -3417,9 +3753,11 @@ function startRound(cards, pairs=null){
 }
 
 function finishRound(){
-  const {cards,pairs} = state.round;
-  const difficult = cards.filter(c => state.session.sessionMistakes[c.id]);
-  const easy = cards.filter(c => !state.session.sessionMistakes[c.id]);
+  const practice=state.freePractice;
+  const {cards,pairs} = practice ?? state.round;
+  const session=activeSession();
+  const difficult = cards.filter(c => session.sessionMistakes[c.id]);
+  const easy = cards.filter(c => !session.sessionMistakes[c.id]);
   const readings = list => list.map(c => `<span><b lang="ja">${c.kana}</b> ${c.romaji[0]}</span>`).join(" ");
   state.current = null;
   state.awaitingNext = false;
@@ -3429,15 +3767,21 @@ function finishRound(){
   renderHeatmap();
   el.roundResult.innerHTML = `
     <h2 tabindex="-1">Практика завершена</h2>
+    ${practice ? `<p>Верно: ${session.sessionCorrect} · Ошибок: ${session.sessionSeen-session.sessionCorrect} · Точность: ${Math.round(100*session.sessionCorrect/session.sessionSeen)}%<br>Расписание повторений не изменилось.</p>` : ""}
     <p>${difficult.length ? "Все ошибки исправлены. Трудные знаки можно повторить ещё раз." : "Все знаки получились с первого раза!"}</p>
     <div class="round-list"><strong>С первого раза</strong>${readings(easy) || "—"}</div>
     <div class="round-list"><strong>Стоит повторить</strong>${readings(difficult) || "Нет трудных знаков"}</div>
     <div class="summary-actions">
       <button class="btn secondary" id="retryHard" type="button" ${difficult.length ? "" : "disabled"}>Повторить трудные</button>
+      ${practice ? '<button class="btn secondary" type="button" id="practiceAgain">Ещё раз</button>' : ""}
       <button class="btn" type="button" id="continueTrainer">Продолжить</button>
     </div>`;
-  document.getElementById("retryHard").onclick = () => startRound(difficult,pairs);
-  document.getElementById("continueTrainer").onclick = startRegular;
+  document.getElementById("retryHard").onclick = () => practice ? startSelectedPractice(difficult) : startRound(difficult,pairs);
+  document.getElementById("continueTrainer").onclick = practice ? leavePractice : startRegular;
+  if(practice){
+    document.getElementById("practiceAgain").onclick = () => startSelectedPractice(cards);
+    updatePracticeReturn();
+  }
   el.roundResult.querySelector("h2").focus({preventScroll:true});
   el.cardWrap.scrollIntoView({block:"nearest"});
 }
@@ -3446,14 +3790,15 @@ document.getElementById("pairStart").onclick = () => {
   const pairs = choosePairs();
   if(pairs.length) startRound(pairs.flatMap(({a,b})=>[a,b]),pairs);
 };
-el.leaveRound.onclick = () => {
+el.leaveRound.onclick = leavePractice;
+function leavePractice(){
   if(!state.freePractice) return startRegular();
   state.freePractice = null;
   lastStudyInteractionAt = Date.now();
   openPanel(null);
   startQuestion();
   focusCard();
-};
+}
 el.reviewDue.onclick = () => {
   const due = dueCards();
   if(due.length) startRound(due);
@@ -3497,7 +3842,7 @@ function startQuestion(){
 
   const card = pickNextCard();
   if(!card){
-    if(state.round) return finishRound();
+    if(state.round || state.freePractice?.cards) return finishRound();
     renderRestState();
     return;
   }
@@ -3514,10 +3859,11 @@ function startQuestion(){
 
   const p = getCardProgress(card.id);
 
-  el.cardDeckTag.textContent = state.freePractice ? "Свободная практика" : state.round?.pairs ? "Похожие знаки" : deckLabel(card.deck);
+  el.cardDeckTag.textContent = state.freePractice?.cards ? "Выбранные знаки" : state.freePractice ? "Свободная практика" : state.round?.pairs ? "Похожие знаки" : deckLabel(card.deck);
   if(state.freePractice){
     updatePracticeReturn();
-    el.cardQueueInfo.textContent = session.sessionSeen ? `Верно: ${session.sessionCorrect} из ${session.sessionSeen}` : "Без записи";
+    el.cardQueueInfo.textContent = session.cards ? `Верно: ${session.sessionCorrect} из ${session.cards.length}`
+      : session.sessionSeen ? `Верно: ${session.sessionCorrect} из ${session.sessionSeen}` : "Без записи";
   } else {
     el.cardQueueInfo.textContent = state.round
       ? `Верно: ${session.sessionCorrect} из ${state.round.cards.length}`
@@ -3628,7 +3974,7 @@ function handleTypeResult(card, ok, inputEl){
   el.glyph.classList.add(ok ? "flash-correct" : "flash-wrong");
 
   renderKanaAnswer(card, ok, inputEl.value.trim().toLowerCase());
-  if(state.round) return showRoundFeedback(card,ok);
+  if(state.round || state.freePractice?.cards) return showRoundFeedback(card,ok);
   // Показываем, что следующая карточка появится автоматически после звука и речи.
   const form = document.getElementById("romajiForm");
   const btn = form.querySelector("button[type=submit]");
@@ -3764,7 +4110,7 @@ function handleChoiceResult(card, chosen, btnEl, grid){
 
   el.glyph.classList.add(ok ? "flash-correct" : "flash-wrong");
   renderKanaAnswer(card, ok, chosen.romaji[0]);
-  if(state.round) return showRoundFeedback(card,ok);
+  if(state.round || state.freePractice?.cards) return showRoundFeedback(card,ok);
   const transitionNote = document.createElement("div");
   transitionNote.className = "transition-note";
   transitionNote.textContent = "Следующий знак появится автоматически";
@@ -3775,7 +4121,7 @@ function handleChoiceResult(card, chosen, btnEl, grid){
 
 function showRoundFeedback(card,ok){
   el.feedbackStrip.innerHTML = `<span class="${ok ? "ok" : "bad"}">${ok ? "Верно!" : "Ошибка."} ${card.kana} — ${card.romaji.join(" / ")}${ok ? "" : ". Попробуем ещё раз."}</span>`;
-  el.cardQueueInfo.textContent = `Верно: ${state.session.sessionCorrect} из ${state.round.cards.length}`;
+  el.cardQueueInfo.textContent = `Верно: ${activeSession().sessionCorrect} из ${trainingCards().length}`;
   el.answerZone.innerHTML = '<button class="btn" type="button" id="roundNext">Дальше</button>';
   const partner = pairedWith(card);
   if(partner) el.answerZone.insertAdjacentHTML("afterbegin",`<div class="pair-contrast"><span><b lang="ja">${card.kana}</b> · ${card.romaji[0]}</span><span><b lang="ja">${partner.kana}</b> · ${partner.romaji[0]}</span></div>`);
@@ -3981,7 +4327,7 @@ function exportProgress(){
   persistSettings();
   const backup = {
     app:"kana-trainer",version:1,exportedAt:new Date().toISOString(),
-    progress,history:studyHistory,settings:loadSettings(),grammarProgress:window.KanaGrammar?.getProgress() || {},vocabularyProgress:window.KanaVocabulary?.getProgress() || {}
+    progress,history:studyHistory,settings:loadSettings(),practice:state.practice,grammarProgress:window.KanaGrammar?.getProgress() || {},vocabularyProgress:window.KanaVocabulary?.getProgress() || {}
   };
   const blob = new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url = URL.createObjectURL(blob);
@@ -4090,10 +4436,12 @@ function validateProgressBackup(data){
     if(!window.KanaVocabulary) throw new Error("Словарь не загрузился. Обновите страницу перед импортом.");
     cleanVocabulary=window.KanaVocabulary.validateProgress(data.vocabularyProgress);
   }
-  return {progress:cleanProgress,history:cleanHistory,settings:cleanSettings,grammarProgress:cleanGrammar,vocabularyProgress:cleanVocabulary};
+  const practice = wrapped && data.practice != null ? validatePractice(data.practice) : null;
+  return {progress:cleanProgress,history:cleanHistory,settings:cleanSettings,practice,grammarProgress:cleanGrammar,vocabularyProgress:cleanVocabulary};
 }
 
 function resetSessionState(){
+  state.picking = false;
   state.freePractice = null;
   state.round = null;
   state.screen = "question";
@@ -4114,16 +4462,19 @@ async function importProgress(file){
     const totalAnswers = Object.values(imported.progress).reduce((sum,p) => sum + p.seenTotal,0);
     const grammarInfo = imported.grammarProgress === null ? "Грамматика не изменится (в этой копии её нет)." : `Тем грамматики: ${Object.keys(imported.grammarProgress).length}; её текущий прогресс тоже будет заменён.`;
     const vocabInfo=imported.vocabularyProgress === null ? "Словарь не изменится (в этой копии его нет)." : "Прогресс словаря тоже будет заменён.";
-    if(!window.confirm(`Загрузить прогресс: ${learned} изученных знаков, ${totalAnswers} ответов? Текущий прогресс каны и история будут заменены. ${grammarInfo} ${vocabInfo} Для резервной копии используйте «Сохранить прогресс».`)){
+    const practiceInfo=imported.practice ? "Выбор знаков, избранное и результаты практики тоже будут заменены." : "";
+    if(!window.confirm(`Загрузить прогресс: ${learned} изученных знаков, ${totalAnswers} ответов? Текущий прогресс каны и история будут заменены. ${practiceInfo} ${grammarInfo} ${vocabInfo} Для резервной копии используйте «Сохранить прогресс».`)){
       setTransferStatus("Загрузка отменена.");return;
     }
     const keys = [STORAGE_KEY,HISTORY_KEY,SETTINGS_KEY];
+    if(imported.practice) keys.push(PRACTICE_KEY);
     if(imported.grammarProgress !== null) keys.push(GRAMMAR_STORAGE_KEY);
     if(imported.vocabularyProgress !== null) keys.push(VOCABULARY_STORAGE_KEY);
     const previous = keys.map(key => localStorage.getItem(key));
     try{
       localStorage.setItem(STORAGE_KEY,JSON.stringify(imported.progress));
       localStorage.setItem(HISTORY_KEY,JSON.stringify(imported.history));
+      if(imported.practice) localStorage.setItem(PRACTICE_KEY,JSON.stringify(imported.practice));
       if(imported.settings) localStorage.setItem(SETTINGS_KEY,JSON.stringify(imported.settings));
       if(imported.grammarProgress !== null) localStorage.setItem(GRAMMAR_STORAGE_KEY,JSON.stringify(imported.grammarProgress));
       if(imported.vocabularyProgress !== null) localStorage.setItem(VOCABULARY_STORAGE_KEY,JSON.stringify(imported.vocabularyProgress));
@@ -4134,6 +4485,7 @@ async function importProgress(file){
       throw new Error("Не удалось сохранить прогресс в браузере. Освободите место и попробуйте ещё раз.");
     }
     progress = imported.progress;studyHistory = imported.history;
+    if(imported.practice) state.practice=imported.practice;
     if(imported.grammarProgress !== null) window.KanaGrammar.setProgress(imported.grammarProgress,{persist:false});
     if(imported.vocabularyProgress !== null) window.KanaVocabulary.setProgress(imported.vocabularyProgress,{persist:false});
     resetSessionState();
@@ -4164,10 +4516,11 @@ el.btnMotion.addEventListener("click",() => {
 ====================================================================== */
 
 el.btnReset.addEventListener("click", () => {
-  const ok = window.confirm("Сбросить весь прогресс каны, грамматики и словаря, расписание повторений и историю статистики? Это нельзя отменить.");
+  const ok = window.confirm("Сбросить весь прогресс каны, грамматики и словаря, расписание, историю, избранное, выбор знаков и результаты практики? Это нельзя отменить.");
   if(!ok) return;
-  const keys=[STORAGE_KEY,HISTORY_KEY,GRAMMAR_STORAGE_KEY,VOCABULARY_STORAGE_KEY],previous=keys.map(key=>localStorage.getItem(key));
-  try{keys.forEach(key=>localStorage.setItem(key,"{}"))}catch(error){
+  const keys=[STORAGE_KEY,HISTORY_KEY,GRAMMAR_STORAGE_KEY,VOCABULARY_STORAGE_KEY,PRACTICE_KEY],previous=keys.map(key=>localStorage.getItem(key));
+  const emptyPractice={selected:[],favorites:[],stats:{}};
+  try{keys.forEach(key=>localStorage.setItem(key,key===PRACTICE_KEY ? JSON.stringify(emptyPractice) : "{}"))}catch(error){
     keys.forEach((key,index)=>{try{if(previous[index]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[index])}catch(_error){}});
     setTransferStatus("Не удалось сбросить прогресс. Освободите место в браузере и попробуйте снова.",true);return;
   }
@@ -4175,6 +4528,7 @@ el.btnReset.addEventListener("click", () => {
   window.KanaVocabulary?.setProgress({},{persist:false});
   progress = {};
   studyHistory = {};
+  state.practice=emptyPractice;
   resetSessionState();
   updateStreakBadge();
   renderStatisticsDashboard();
